@@ -66,10 +66,14 @@ export function actions(base, say) {
   const open = (name, p) => { const g = id(); act(name, { GroupingIdentifier: g, WFControlFlowMode: 0, ...p }, false); return g; };
   const otherwise = (g) => act('conditional', { GroupingIdentifier: g, WFControlFlowMode: 1 }, false);
   const close = (name, g) => act(name, { GroupingIdentifier: g, WFControlFlowMode: 2 });
-  const when = (v, condition, string) => open('conditional', { WFInput: { Type: 'Variable', Variable: ref(v) }, WFCondition: condition, WFConditionalActionString: string });
+  // "Match Text", then "If it found anything": an If that compares words itself loses the word when pasted, because
+  // what a web page answers isn't typed as text.
+  const ifHas = (v, words) => {
+    const found = out(act('text.match', { WFMatchTextPattern: words, text: text(v) }), 'Matches');
+    return open('conditional', { WFInput: { Type: 'Variable', Variable: ref(found) }, WFCondition: 100 });
+  };
   const web = (path, method, header, value, more = {}) =>
     out(act('downloadurl', { WFURL: text(base + path), WFHTTPMethod: method, ShowHeaders: true, WFHTTPHeaders: dictionary([entry(header, value)]), ...more }), 'Contents of URL');
-  const CONTAINS_NOT = 999, BEGINS = 8;
 
   act('comment', { WFCommentActionText: say.comment }, false);
 
@@ -80,11 +84,13 @@ export function actions(base, say) {
   const known = web('/check', 'GET', 'X-Pelican-Key', text(named('PelicanKey')));
 
   // No key, or the PC removed this iPhone: pair with the code on the PC's screen.
-  const pair = when(known, CONTAINS_NOT, 'PELICAN-OK');
+  const pair = ifHas(known, 'PELICAN-OK');
+  act('comment', { WFCommentActionText: say.paired }, false);
+  otherwise(pair);
   const code = out(act('ask', { WFAskActionPrompt: say.code, WFInputType: 'Text' }), 'Provided Input');
   const answer = web('/pair', 'POST', 'X-Pelican-Code', text(code), { WFHTTPBodyType: 'JSON', WFJSONValues: dictionary([]) });
   const answerText = out(act('gettext', { WFTextActionText: text(answer) }), 'Text');
-  const good = when(answerText, BEGINS, 'PK1-');
+  const good = ifHas(answerText, 'PK1-');
   act('documentpicker.save', { WFInput: ref(answerText), WFAskWhereToSave: false, WFFileDestinationPath: KEY_FILE, WFSaveFileOverwrite: true });
   act('setvariable', { WFVariableName: 'PelicanKey', WFInput: ref(answerText) }, false);
   otherwise(good);

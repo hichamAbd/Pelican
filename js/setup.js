@@ -1,6 +1,6 @@
-import { words as w, lang } from './words.js';
-import { readLink, profile } from './profile.js';
-import { pasteCode } from './shortcut.js';
+import { words as w, lang } from './words.js?v=2';
+import { readLink, profile } from './profile.js?v=2';
+import { pasteCode } from './shortcut.js?v=2';
 
 const PORT = 48620, $ = (id) => document.getElementById(id);
 document.documentElement.lang = lang;

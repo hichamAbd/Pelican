@@ -15,6 +15,9 @@ iPhone to Windows file sending over the home Wi-Fi. The owner is not a developer
 - `index.html`, `js/`: the setup page. The QR code puts the certificate after `#`, so it never reaches GitHub. `js/shortcut.js` writes the Shortcut; `sw.js` hands the profile to Safari.
 - The certificate must reach the phone through the QR code only. Never offer it over plain HTTP, and never keep the root's private key.
 
+- Pasted Shortcuts: never let an If compare words. On the owner's iPhone (iOS 27) the first version stopped there. Use Match Text, then If "has any value".
+- The page's scripts carry `?v=N` in `index.html` and `js/setup.js`: raise N in both whenever a script changes, or iPhones keep the old one for a while.
+
 ## Tests
 - `python tests/test_receiver.py` attacks the real app on this PC only. `python tests/serve.py` serves the page; `python tests/test_shortcut.py` runs the generated Shortcut in a simulator (needs `tests/out/`, saved from the page).
 - Not testable without an iPhone: installing the profile, how Shortcuts draws the pasted actions, HEIC from Photos.

@@ -14,7 +14,7 @@ const en = {
   last: 'Now share a photo, scroll the Share menu all the way down and choose Send with Pelican. The first time, it asks for the 6-digit code shown on your PC.',
   safari: 'This page must be open in Safari.',
   about: 'Lets this iPhone recognise your own PC when you send it files with Pelican. It is valid for that PC only.',
-  comment: 'Pelican: sends what you share to your PC, encrypted, over your Wi-Fi.', code: 'Code shown on your PC',
+  comment: 'Pelican: sends what you share to your PC, encrypted, over your Wi-Fi.', code: 'Code shown on your PC', paired: 'This iPhone is already paired: nothing to do here.',
 };
 const fr = {
   title: 'Pelican : réglage de l’iPhone', lede: 'Trois étapes, une seule fois. Ensuite : Partager, puis Envoyer avec Pelican.',
@@ -32,7 +32,7 @@ const fr = {
   last: 'Partagez maintenant une photo, faites défiler le menu de partage jusqu’en bas et choisissez Envoyer avec Pelican. La première fois, il demande le code à 6 chiffres affiché sur votre PC.',
   safari: 'Cette page doit être ouverte dans Safari.',
   about: 'Permet à cet iPhone de reconnaître votre propre PC quand vous lui envoyez des fichiers avec Pelican. Valable pour ce PC uniquement.',
-  comment: 'Pelican : envoie ce que vous partagez vers votre PC, chiffré, par votre Wi-Fi.', code: 'Code affiché sur votre PC',
+  comment: 'Pelican : envoie ce que vous partagez vers votre PC, chiffré, par votre Wi-Fi.', code: 'Code affiché sur votre PC', paired: 'Cet iPhone est déjà associé : rien à faire ici.',
 };
 export const lang = (navigator.languages?.[0] || navigator.language || 'en').toLowerCase().startsWith('fr') ? 'fr' : 'en';
 export const words = lang === 'fr' ? fr : en;
