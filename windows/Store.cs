@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Threading;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
@@ -58,17 +59,32 @@ public sealed class Store
     }
 
     public string Folder => data.Folder ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads", "Pelican");
+    public void SetFolder(string folder) { lock (gate) { data.Folder = folder; Save(); } }
     public Phone[] Phones { get { lock (gate) return data.Phones.ToArray(); } }
     public Received[] Received { get { lock (gate) return data.Received.ToArray(); } }
 
     public string AddPhone(string name)
     {
         var key = "PK1-" + Convert.ToBase64String(RandomNumberGenerator.GetBytes(32)).TrimEnd('=').Replace('+', '-').Replace('/', '_');
-        lock (gate) { data.Phones.Add(new Phone { Name = name, KeyHash = Hash(key), Added = DateTime.Now }); Save(); }
+        lock (gate)
+        {
+            var phone = new Phone { Name = name, KeyHash = Hash(key), Added = DateTime.Now };
+            data.Phones.Add(phone);
+            try { Save(); } catch { data.Phones.Remove(phone); throw; }
+        }
         return key;
     }
 
-    public void RemovePhone(string id) { lock (gate) { data.Phones.RemoveAll(p => p.Id == id); Save(); } }
+    /// <summary>Throws when the change can't be kept: a phone must never look removed and come back later.</summary>
+    public void RemovePhone(string id)
+    {
+        lock (gate)
+        {
+            var before = data.Phones.ToList();
+            data.Phones.RemoveAll(p => p.Id == id);
+            try { Save(); } catch { data.Phones = before; throw; }
+        }
+    }
 
     public Phone? FindPhone(string? key)
     {
@@ -88,11 +104,14 @@ public sealed class Store
             phone.LastUsed = r.When;
             data.Received.Insert(0, r);
             if (data.Received.Count > MaxReceived) data.Received.RemoveRange(MaxReceived, data.Received.Count - MaxReceived);
-            Save();
+            SaveList();
         }
     }
 
-    public void RemoveReceived(string path) { lock (gate) { data.Received.RemoveAll(r => r.Path == path); Save(); } }
+    public void RemoveReceived(string path) { lock (gate) { data.Received.RemoveAll(r => r.Path == path); SaveList(); } }
+
+    /// <summary>The list of received files isn't worth failing a transfer: it is saved again with the next change.</summary>
+    void SaveList() { try { Save(); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { } }
 
     static string Hash(string key) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(key)));
     void Save() => WriteAtomic(file, JsonSerializer.Serialize(data, new JsonSerializerOptions { WriteIndented = true }));
@@ -100,7 +119,9 @@ public sealed class Store
     public static void WriteAtomic(string file, string text)
     {
         var tmp = file + ".new";
-        File.WriteAllText(tmp, text);
-        File.Move(tmp, file, true);
+        // An antivirus or a backup may hold the file for a moment: wait for it, up to two seconds.
+        for (int i = 0; ; i++)
+            try { File.WriteAllText(tmp, text); File.Move(tmp, file, true); return; }
+            catch (Exception e) when (i < 40 && (e is IOException || e is UnauthorizedAccessException)) { Thread.Sleep(50); }
     }
 }

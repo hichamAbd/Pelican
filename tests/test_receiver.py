@@ -3,7 +3,7 @@ import concurrent.futures as cf, datetime, http.client, json, os, pathlib, shuti
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 EXE = pathlib.Path(os.environ.get("PELICAN_EXE", ROOT / "windows/bin/Debug/net10.0-windows/Pelican.exe"))
-PORT = 48621
+PORT = int(os.environ.get("PELICAN_PORT", 48621))
 home = pathlib.Path(tempfile.mkdtemp(prefix="pelican-test-"))
 folder = home / "in"
 (home / "pelican.json").write_text(json.dumps({"Folder": str(folder), "Phones": [], "Received": []}))
@@ -124,6 +124,16 @@ try:
     time.sleep(.5); k.close()
     wait(lambda: not list(folder.glob("*.pelican-part")), "the cut transfer to be cleaned up")
     check("a cut transfer leaves nothing behind", not list(folder.glob("cut*")))
+
+    print("-- another program holding the settings file")
+    def held(seconds, filename):
+        """Opens the file the way an antivirus does, and sends a photo meanwhile."""
+        k = open(home / "pelican.json", "rb"); threading.Timer(seconds, k.close).start()
+        return send(filename, b"held")[0] == 200 and (folder / filename).read_bytes() == b"held" and proc.poll() is None
+    listed = lambda n: n in (home / "pelican.json").read_text(encoding="utf-8")
+    check("held for a moment: received and listed", held(.8, "held-1.jpg") and listed("held-1.jpg"))
+    check("held for longer: still received, nothing crashes", held(4, "held-2.jpg"))
+    time.sleep(2.2); check("the list catches up with the next file", send("held-3.jpg", b"held")[0] == 200 and listed("held-2.jpg") and listed("held-3.jpg"))
 
     print("-- guessing the code")
     (home / "pair").touch(); info2 = wait(lambda: dev() if dev()["code"] else None, "a new code")

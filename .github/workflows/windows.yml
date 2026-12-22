@@ -3,7 +3,7 @@ name: Windows app
 on:
   push:
     branches: [gh-pages]
-    paths: ['windows/**', 'tests/test_receiver.py', '.github/workflows/windows.yml']
+    paths: ['windows/**', 'tests/test_receiver.py', 'tests/test_install.py', '.github/workflows/windows.yml']
 permissions:
   contents: write
 jobs:
@@ -20,8 +20,14 @@ jobs:
       - name: Test the packaged app
         shell: bash
         run: |
-          dotnet publish windows -c Debug $PACK -o out/test
-          PELICAN_EXE="$PWD/out/test/Pelican.exe" PYTHONIOENCODING=utf-8 python tests/test_receiver.py
+          both() { "$@" 7 & local a=$!; "$@" 8 & local b=$!; wait $a && wait $b; }
+          build() { cp -r windows "out-src$1" && dotnet publish "out-src$1" -c Debug $PACK -p:BuildNumber=$1 -o "$PWD/out/$1"; }
+          both build
+          export PYTHONIOENCODING=utf-8
+          PELICAN_EXE="$PWD/out/7/Pelican.exe" python tests/test_receiver.py > receiver.txt 2>&1 & one=$!
+          PELICAN_OLD="$PWD/out/7/Pelican.exe" PELICAN_NEW="$PWD/out/8/Pelican.exe" python tests/test_install.py > install.txt 2>&1 & two=$!
+          bad=0; wait $one || bad=1; wait $two || bad=1
+          cat receiver.txt install.txt; exit $bad
       - name: Build the published app
         shell: bash
         run: |

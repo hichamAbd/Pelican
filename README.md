@@ -13,9 +13,13 @@ Send photos and files from an iPhone straight to a Windows PC, encrypted, over y
 
 ## What is stored, and where
 
-- On the PC: `%LOCALAPPDATA%\Pelican` (paired iPhones, list of received files, certificate). Files land in `Downloads\Pelican`.
+- On the PC: `%LOCALAPPDATA%\Pelican` (paired iPhones, list of received files, certificate). Files land in `Downloads\Pelican`, or the folder chosen in Settings.
 - On the iPhone: `pelican-key.txt` in the Shortcuts folder of iCloud Drive. It only allows sending files to that PC.
+
+## New versions
+
+Settings (the gear), **Check for updates**. Pelican asks GitHub only when you tap it, and installs the file only if it is exactly the one GitHub announced.
 
 ## Removing it
 
-Quit Pelican from its icon near the clock, then delete `%LOCALAPPDATA%\Programs\Pelican`, `%LOCALAPPDATA%\Pelican`, its Start menu shortcut and its entry in Windows' startup apps. On the iPhone: Settings, General, VPN & Device Management, Pelican, Remove Profile, then delete the Shortcut.
+Settings, **Uninstall**. Received files stay. On the iPhone: Settings, General, VPN & Device Management, Pelican, Remove Profile, then delete the Shortcut.

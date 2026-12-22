@@ -15,7 +15,8 @@ namespace PelicanApp;
 
 public partial class App : Application
 {
-    public const string RunningName = @"Local\Pelican.Running", QuitSignal = @"Local\Pelican.Quit", ShowSignal = @"Local\Pelican.Show";
+    static readonly string own = Installer.Test("PELICAN_HOME") is null ? "" : ".Test";
+    public static readonly string RunningName = @"Local\Pelican.Running" + own, QuitSignal = @"Local\Pelican.Quit" + own, ShowSignal = @"Local\Pelican.Show" + own;
 
     public Store Store { get; private set; } = null!;
     public Pairing Pairing { get; } = new();
@@ -26,12 +27,14 @@ public partial class App : Application
 
     Mutex? running; MainWindow? window; Forms.NotifyIcon? tray;
     readonly List<Received> toAnnounce = new(); DispatcherTimer? announce; Action? onNoteClick;
-    string? devDir;
+    string? devDir = null;
 
     protected override async void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
         if (e.Args.Contains(Installer.AllowSwitch)) { Shutdown(Installer.AllowNetwork()); return; }
+        if (e.Args.Contains(Installer.ForgetSwitch)) { Shutdown(Installer.ForgetNetwork()); return; }
+        if (e.Args.Contains(Installer.UpdateSwitch) && Updater.RunningNew) { Updater.Finish(); Shutdown(); return; }
 #if DEBUG
         devDir = Environment.GetEnvironmentVariable("PELICAN_DEV");
         if (devDir is not null) Dev.LogErrors(devDir);
@@ -45,6 +48,9 @@ public partial class App : Application
             window = new MainWindow(this, PelicanApp.MainWindow.Mode.Install);
             window.Closed += (_, _) => Shutdown();
             window.Show();
+#if DEBUG
+            if (Installer.Test("PELICAN_HOME") is { } home) _ = new Dev(this, home).Obey("do-setup");
+#endif
             return;
         }
         if (devDir is null)
@@ -55,6 +61,7 @@ public partial class App : Application
             if (!first) { using var show = new EventWaitHandle(false, EventResetMode.AutoReset, ShowSignal); show.Set(); running.Dispose(); running = null; Shutdown(); return; }
             Listen(ShowSignal, ShowWindow);
             Listen(QuitSignal, Quit);
+            _ = Task.Run(Updater.CleanUp);
         }
         Store = new Store(devDir ?? Installer.DataDir);
         MakeTray();
@@ -62,6 +69,7 @@ public partial class App : Application
         if (!e.Args.Contains(Installer.QuietSwitch)) ShowWindow();
 #if DEBUG
         if (devDir is not null) await new Dev(this, devDir).Run();
+        else if (Installer.Test("PELICAN_HOME") is { } home) await new Dev(this, home).Obey("do");
 #endif
     }
 
@@ -75,7 +83,7 @@ public partial class App : Application
         r.Started += i => Dispatcher.BeginInvoke(() => window?.Incoming(i));
         r.Progress += i => Dispatcher.BeginInvoke(() => window?.Incoming(i));
         r.Finished += (i, done) => Dispatcher.BeginInvoke(() => { window?.Landed(i); if (done is not null) Announce(done); });
-        try { await r.Start(devDir is not null); receiver = r; }
+        try { await r.Start(devDir is not null || Installer.Test("PELICAN_HOME") is not null); receiver = r; }
         catch (IOException) { Problem = L.T("status.port"); await r.DisposeAsync(); }
         window?.Refresh();
     }
@@ -118,12 +126,19 @@ public partial class App : Application
         tray!.ShowBalloonTip(5000, batch.Length == 1 ? batch[0].Name : L.T("note.many", batch.Length), L.T("note.one", batch[^1].Phone), Forms.ToolTipIcon.None);
     }
 
-    public void OpenFolder() { Directory.CreateDirectory(Store.Folder); Files.Shell(Store.Folder); }
+    public void OpenFolder() { Directory.CreateDirectory(Store.Folder); Files.OpenFolder(Store.Folder); }
+
+    public async Task StopReceiving()
+    {
+        if (receiver is not { } r) return;
+        receiver = null;
+        await r.DisposeAsync();
+    }
 
     public async void Quit()
     {
         if (tray is not null) tray.Visible = false;
-        if (receiver is not null) await receiver.DisposeAsync();
+        await StopReceiving();
         running?.ReleaseMutex();
         Shutdown();
     }
@@ -139,6 +154,9 @@ public partial class App : Application
 
 public static class Files
 {
+    /// <summary>The final \ matters: asked for "Downloads\Pelican", Windows would rather start the Pelican.exe beside it.</summary>
+    public static void OpenFolder(string folder) => Shell(Path.TrimEndingDirectorySeparator(folder) + Path.DirectorySeparatorChar);
+
     // Only documents open straight from a click. Anything that could run is shown in its folder instead.
     static readonly HashSet<string> Safe = new(StringComparer.OrdinalIgnoreCase) { ".jpg", ".jpeg", ".png", ".gif", ".heic", ".heif", ".webp", ".tif", ".tiff", ".bmp", ".dng", ".avif",
         ".mov", ".mp4", ".m4v", ".mp3", ".m4a", ".wav", ".aac", ".flac", ".caf", ".pdf", ".txt", ".csv", ".md", ".docx", ".xlsx", ".pptx", ".odt", ".ods", ".odp", ".rtf", ".epub", ".zip" };
@@ -157,7 +175,7 @@ public static class Files
         return true;
     }
 
-    public static void Shell(string path)
+    static void Shell(string path)
     {
         try { Process.Start(new ProcessStartInfo(path) { UseShellExecute = true }); }
         catch (System.ComponentModel.Win32Exception) { Show(path); }

@@ -39,7 +39,7 @@ public partial class MainWindow : Window
     readonly App app; readonly Mode mode;
     readonly ObservableCollection<FileRow> files = new();
     readonly DispatcherTimer tick;
-    bool pairing;
+    bool pairing, settings; Updater.Release? newer;
 
     public MainWindow(App app, Mode mode)
     {
@@ -50,6 +50,12 @@ public partial class MainWindow : Window
         PhonesTitle.Text = L.T("phones"); PhonesEmpty.Text = L.T("phones.empty");
         ScanTitle.Text = L.T("pair.scan"); ScanWhy.Text = L.T("pair.scan.why"); NameLabel.Text = L.T("pair.name"); CodeLabel.Text = L.T("pair.code");
         PhoneName.Text = "iPhone";
+        SettingsButton.ToolTip = SettingsTitle.Text = L.T("settings"); System.Windows.Automation.AutomationProperties.SetName(SettingsButton, L.T("settings"));
+        FolderLabel.Text = L.T("set.folder"); FolderChange.Content = L.T("set.change");
+        StartupLabel.Text = L.T("set.startup"); StartupWhy.Text = L.T("set.startup.why");
+        VersionLabel.Text = L.T("set.version", Updater.Current); UpdateButton.Content = L.T("set.check"); UpdateText.Text = L.T("set.check.why");
+        RemoveLabel.Text = L.T("set.remove"); RemoveButton.Content = L.T("set.remove.go"); RemoveWhy.Text = L.T("set.remove.why");
+        SettingsClose.Content = L.T("close");
         Files.ItemsSource = files;
         tick = new DispatcherTimer(TimeSpan.FromSeconds(1), DispatcherPriority.Normal, (_, _) => ShowCode(), Dispatcher) { IsEnabled = false };
         app.Pairing.Changed += PairingChanged; app.Pairing.Paired += Paired;
@@ -64,10 +70,12 @@ public partial class MainWindow : Window
     {
         bool setup = mode == Mode.Install || !app.Receiving && app.Problem.Length == 0;
         SetupPanel.Visibility = setup ? Visibility.Visible : Visibility.Collapsed;
+        SettingsPanel.Visibility = !setup && settings ? Visibility.Visible : Visibility.Collapsed;
+        SettingsButton.Visibility = !setup && !settings && !pairing ? Visibility.Visible : Visibility.Collapsed;
         PairPanel.Visibility = !setup && pairing ? Visibility.Visible : Visibility.Collapsed;
-        Home.Visibility = !setup && !pairing ? Visibility.Visible : Visibility.Collapsed;
-        AddButton.Visibility = app.Receiving && !pairing ? Visibility.Visible : Visibility.Collapsed;
-        var net = mode == Mode.Normal ? "setup.net." : "setup.";
+        Home.Visibility = !setup && !pairing && !settings ? Visibility.Visible : Visibility.Collapsed;
+        AddButton.Visibility = app.Receiving && !pairing && !settings ? Visibility.Visible : Visibility.Collapsed;
+        var net = mode == Mode.Normal ? "setup.net." : File.Exists(Installer.Exe) ? "setup.again." : "setup.";
         SetupTitle.Text = L.T(net + "title"); SetupText.Text = L.T(net + "text"); SetupButton.Content = L.T(net + "go");
 
         var phones = app.Store.Phones;
@@ -106,6 +114,76 @@ public partial class MainWindow : Window
         Refresh(); ShowCode();
     }
 
+    public void OpenSettings(object? s, RoutedEventArgs? e)
+    {
+        settings = true;
+        FolderPath.Text = app.Store.Folder; FolderPath.ToolTip = app.Store.Folder;
+        Startup.IsChecked = Installer.StartsWithWindows;
+        Refresh();
+    }
+
+    void CloseSettings(object s, RoutedEventArgs e) { settings = false; Refresh(); }
+
+    void ChangeFolder(object s, RoutedEventArgs e)
+    {
+        var pick = new Microsoft.Win32.OpenFolderDialog { Title = L.T("set.folder"), InitialDirectory = Directory.Exists(app.Store.Folder) ? app.Store.Folder : "" };
+        if (pick.ShowDialog(this) == true) UseFolder(pick.FolderName);
+    }
+
+    public void UseFolder(string folder)
+    {
+        try
+        {
+            // Better to find out now than when a file arrives.
+            var probe = Path.Combine(folder, ".pelican-" + Guid.NewGuid().ToString("N"));
+            File.WriteAllText(probe, ""); File.Delete(probe);
+            app.Store.SetFolder(folder);
+        }
+        catch (Exception x) when (x is IOException or UnauthorizedAccessException) { FolderPath.Text = L.T("set.folder.no"); return; }
+        FolderPath.Text = folder; FolderPath.ToolTip = folder;
+    }
+
+    void StartupClicked(object s, RoutedEventArgs e) => Installer.StartsWithWindows = Startup.IsChecked == true;
+
+    void UpdateClicked(object s, RoutedEventArgs e) => _ = Update();
+
+    /// <summary>First tap looks for a new version, second tap installs it.</summary>
+    public async Task Update()
+    {
+        UpdateButton.IsEnabled = false;
+        try
+        {
+            if (newer is null)
+            {
+                UpdateText.Text = L.T("set.checking");
+                newer = await Updater.Look();
+                UpdateText.Text = newer is null ? L.T("set.latest") : L.T("set.newer", newer.Number, newer.Notes).Trim();
+                UpdateButton.Content = L.T(newer is null ? "set.check" : "set.update");
+                return;
+            }
+            await Updater.Download(newer, new Progress<int>(p => UpdateText.Text = L.T("set.downloading", p)));
+            Updater.Launch();
+            app.Quit();
+        }
+        catch (Exception x) when (x is System.Net.Http.HttpRequestException or TaskCanceledException) { UpdateText.Text = L.T("set.offline"); }
+        catch (Exception x) when (x is IOException or InvalidDataException or Win32Exception or UnauthorizedAccessException or InvalidOperationException or FormatException or System.Collections.Generic.KeyNotFoundException or System.Text.Json.JsonException)
+        { newer = null; UpdateButton.Content = L.T("set.check"); UpdateText.Text = L.T("set.failed"); }
+        finally { UpdateButton.IsEnabled = true; }
+    }
+
+    async void UninstallClicked(object s, RoutedEventArgs e)
+    {
+        if (MessageBox.Show(this, L.T("set.remove.ask", app.Store.Folder), "Pelican", MessageBoxButton.OKCancel, MessageBoxImage.None, MessageBoxResult.Cancel) == MessageBoxResult.OK) await Uninstall();
+    }
+
+    public async Task Uninstall()
+    {
+        await app.StopReceiving();
+        try { if (!await Task.Run(Installer.Uninstall)) { RemoveWhy.Text = L.T("set.remove.refused"); await app.StartReceiving(); return; } }
+        catch (Exception x) when (x is IOException or UnauthorizedAccessException) { RemoveWhy.Text = L.T("setup.failed", x.Message); return; }
+        app.Quit();
+    }
+
     void ClosePairing(object s, RoutedEventArgs e) { app.Pairing.Close(); EndPairing(); }
     void EndPairing() { pairing = false; tick.Stop(); Refresh(); }
     void NameChanged(object s, TextChangedEventArgs e) => app?.Pairing.Rename(PhoneName.Text);
@@ -132,7 +210,9 @@ public partial class MainWindow : Window
         return BitmapSource.Create(side * k, side * k, 96, 96, PixelFormats.Gray8, null, big, side * k);
     }
 
-    async void SetupClicked(object s, RoutedEventArgs e)
+    async void SetupClicked(object s, RoutedEventArgs e) => await SetUp();
+
+    public async Task SetUp()
     {
         SetupButton.IsEnabled = false; SetupError.Text = "";
         try
@@ -169,7 +249,8 @@ public partial class MainWindow : Window
     {
         var p = Row<PhoneRow>(s);
         if (MessageBox.Show(this, L.T("phone.remove.ask", p.Name), "Pelican", MessageBoxButton.OKCancel, MessageBoxImage.None) != MessageBoxResult.OK) return;
-        app.Store.RemovePhone(p.Id);
+        try { app.Store.RemovePhone(p.Id); }
+        catch (Exception x) when (x is IOException or UnauthorizedAccessException) { Status.Text = L.T("notsaved"); return; }
         Refresh();
     }
 }

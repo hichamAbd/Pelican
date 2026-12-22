@@ -12,6 +12,7 @@
     <Rectangle DockPanel.Dock="Top" Height="12" Fill="{StaticResource Stripes}"/>
     <DockPanel DockPanel.Dock="Top" Margin="32,24,32,20">
       <Image Source="{StaticResource PelicanIcon}" Width="48" Height="48" Margin="0,0,16,0"/>
+      <Button x:Name="SettingsButton" DockPanel.Dock="Right" Style="{StaticResource Glyph}" Content="&#xE713;" FontSize="18" Width="40" Height="40" Margin="8,0,0,0" Click="OpenSettings"/>
       <Button x:Name="AddButton" DockPanel.Dock="Right" Style="{StaticResource Primary}" VerticalAlignment="Center" Click="AddPhone"/>
       <StackPanel VerticalAlignment="Center">
         <TextBlock Text="Pelican" FontFamily="{StaticResource Slab}" FontSize="28" FontWeight="SemiBold" LineHeight="32" LineStackingStrategy="BlockLineHeight"/>
@@ -42,6 +43,23 @@
             <Button x:Name="CloseButton" DockPanel.Dock="Bottom" Style="{StaticResource Base}" HorizontalAlignment="Left" Click="ClosePairing" IsCancel="True"/>
           </DockPanel>
         </Grid>
+      </Border>
+
+      <Border x:Name="SettingsPanel" Background="{DynamicResource Card}" CornerRadius="6" Padding="28,20" VerticalAlignment="Top" Visibility="Collapsed">
+        <StackPanel>
+          <TextBlock x:Name="SettingsTitle" FontFamily="{StaticResource Slab}" FontSize="20" FontWeight="SemiBold" Margin="0,0,0,6"/>
+          <DockPanel Margin="0,12"><Button x:Name="FolderChange" DockPanel.Dock="Right" Style="{StaticResource Base}" VerticalAlignment="Center" Click="ChangeFolder"/>
+            <StackPanel Margin="0,0,20,0"><TextBlock x:Name="FolderLabel" FontWeight="SemiBold"/><TextBlock x:Name="FolderPath" Foreground="{DynamicResource Muted}" FontSize="13" TextTrimming="CharacterEllipsis"/></StackPanel></DockPanel>
+          <Rectangle Height="1" Fill="{DynamicResource Line}"/>
+          <CheckBox x:Name="Startup" Margin="0,16" Click="StartupClicked"><StackPanel Margin="14,0,0,0"><TextBlock x:Name="StartupLabel" FontWeight="SemiBold"/><TextBlock x:Name="StartupWhy" Foreground="{DynamicResource Muted}" FontSize="13"/></StackPanel></CheckBox>
+          <Rectangle Height="1" Fill="{DynamicResource Line}"/>
+          <DockPanel Margin="0,12"><Button x:Name="UpdateButton" DockPanel.Dock="Right" Style="{StaticResource Base}" VerticalAlignment="Center" Click="UpdateClicked"/>
+            <StackPanel Margin="0,0,20,0"><TextBlock x:Name="VersionLabel" FontWeight="SemiBold"/><TextBlock x:Name="UpdateText" Foreground="{DynamicResource Muted}" FontSize="13" TextWrapping="Wrap"/></StackPanel></DockPanel>
+          <Rectangle Height="1" Fill="{DynamicResource Line}"/>
+          <DockPanel Margin="0,12"><Button x:Name="RemoveButton" DockPanel.Dock="Right" Style="{StaticResource Base}" VerticalAlignment="Center" Click="UninstallClicked"/>
+            <StackPanel Margin="0,0,20,0"><TextBlock x:Name="RemoveLabel" FontWeight="SemiBold"/><TextBlock x:Name="RemoveWhy" Foreground="{DynamicResource Muted}" FontSize="13" TextWrapping="Wrap"/></StackPanel></DockPanel>
+          <Button x:Name="SettingsClose" Style="{StaticResource Base}" HorizontalAlignment="Left" Margin="0,8,0,4" Click="CloseSettings" IsCancel="True"/>
+        </StackPanel>
       </Border>
 
       <Grid x:Name="Home"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="250"/></Grid.ColumnDefinitions>

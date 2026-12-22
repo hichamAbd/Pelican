@@ -45,6 +45,35 @@ sealed class Dev
         app.Quit();
     }
 
+    /// <summary>Runs the words written in a file, one at a time, as if someone had clicked.</summary>
+    public async Task Obey(string name)
+    {
+        var file = Path.Combine(dir, name);
+        void Say(string what) => Store.WriteAtomic(Path.Combine(dir, name + ".said"), JsonSerializer.Serialize(new
+        { what, pid = Environment.ProcessId, exe = Environment.ProcessPath, receiving = app.Receiving, folder = app.Store.Folder, startup = Installer.StartsWithWindows,
+          update = app.Windows.OfType<MainWindow>().FirstOrDefault()?.UpdateText.Text }));
+        Say("ready");
+        while (true)
+        {
+            await Task.Delay(100);
+            if (!File.Exists(file)) continue;
+            string[] order;
+            try { order = File.ReadAllText(file).Split('|'); File.Delete(file); } catch (IOException) { continue; }
+            var w = app.Windows.OfType<MainWindow>().First();
+            switch (order[0])
+            {
+                case "setup": await w.SetUp(); break;
+                case "openfolder": app.OpenFolder(); break;
+                case "folder": w.UseFolder(order[1]); break;
+                case "startup-off": Installer.StartsWithWindows = false; break;
+                case "update": await w.Update(); break;
+                case "uninstall": await w.Uninstall(); return;
+                case "quit": app.Quit(); return;
+            }
+            Say(order[0]);
+        }
+    }
+
     async Task Shots(MainWindow w, string to)
     {
         Directory.CreateDirectory(to);
@@ -58,13 +87,14 @@ sealed class Dev
         foreach (bool dark in new[] { false, true })
         {
             app.ApplyTheme(dark);
-            foreach (var view in new[] { "home", "pair" })
+            foreach (var view in new[] { "home", "settings", "pair" })
             {
+                if (view == "settings") w.OpenSettings(null, null);
                 if (view == "pair") w.BeginPairing();
                 await Task.Delay(400);
                 var root = (FrameworkElement)w.Content; int W = (int)root.ActualWidth, H = (int)root.ActualHeight;
                 Save(root, W, H, 144, Path.Combine(to, $"{view}-{(dark ? "dark" : "light")}.png"));
-                if (view == "pair") typeof(MainWindow).GetMethod("ClosePairing", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.Invoke(w, new object?[] { null, null });
+                if (view != "home") typeof(MainWindow).GetMethod(view == "pair" ? "ClosePairing" : "CloseSettings", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.Invoke(w, new object?[] { null, null });
             }
         }
         app.Quit();
