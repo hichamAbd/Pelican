@@ -16,7 +16,10 @@
       <Button x:Name="AddButton" DockPanel.Dock="Right" Style="{StaticResource Primary}" VerticalAlignment="Center" Click="AddPhone"/>
       <StackPanel VerticalAlignment="Center">
         <TextBlock Text="Pelican" FontFamily="{StaticResource Slab}" FontSize="28" FontWeight="SemiBold" LineHeight="32" LineStackingStrategy="BlockLineHeight"/>
-        <TextBlock x:Name="Status" Foreground="{DynamicResource Muted}" TextWrapping="Wrap"/>
+        <DockPanel Margin="0,4,0,0">
+          <CheckBox x:Name="Online" Style="{StaticResource Switch}" VerticalAlignment="Top" Margin="0,0,12,0" Click="OnlineClicked"/>
+          <TextBlock x:Name="Status" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" VerticalAlignment="Center"/>
+        </DockPanel>
       </StackPanel>
     </DockPanel>
     <Grid Margin="32,0,32,28">

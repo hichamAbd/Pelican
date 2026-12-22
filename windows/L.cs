@@ -10,10 +10,17 @@ public static class L
 
     static readonly Dictionary<string, (string En, string Fr)> words = new()
     {
-        ["status.ready"] = ("Ready to receive", "Prêt à recevoir"),
+        ["status.ready"] = ("Your iPhones can send files", "Vos iPhone peuvent envoyer des fichiers"),
         ["status.nophone"] = ("No iPhone paired yet", "Aucun iPhone associé pour l'instant"),
         ["status.off"] = ("Not receiving yet", "Pas encore de réception"),
-        ["status.port"] = ("Another program is using Pelican's place on the network (port 48620). Close it, then restart Pelican.", "Un autre programme occupe la place de Pelican sur le réseau (port 48620). Fermez-le, puis relancez Pelican."),
+        ["status.offline"] = ("The port is closed: nothing can arrive", "Le port est fermé : rien ne peut arriver"),
+        ["state.ready"] = ("Ready", "Prêt"),
+        ["state.offline"] = ("Offline", "Hors ligne"),
+        ["state.switch"] = ("Open or close Pelican's port", "Ouvrir ou fermer le port de Pelican"),
+        ["state.notkept"] = ("Done, but another program is blocking Pelican's settings: this choice may be forgotten at the next start.", "C'est fait, mais un autre programme bloque les réglages de Pelican : ce choix risque d'être oublié au prochain démarrage."),
+        ["tray.offline"] = ("Go offline", "Passer hors ligne"),
+        ["tray.ready"] = ("Get ready to receive", "Se remettre en ligne"),
+        ["status.port"] = ("Another program is using Pelican's place on the network (port 48620). Close it, then switch Pelican back on.", "Un autre programme occupe la place de Pelican sur le réseau (port 48620). Fermez-le, puis remettez Pelican en ligne."),
         ["status.renamed"] = ("This PC's name has changed, so iPhones can't find it. Give it back the name “{0}”.", "Le nom de ce PC a changé, les iPhone ne le trouvent donc plus. Redonnez-lui le nom « {0} »."),
         ["received"] = ("Received files", "Fichiers reçus"),
         ["received.empty"] = ("Files you send from an iPhone land here.", "Les fichiers envoyés depuis un iPhone arrivent ici."),
@@ -56,7 +63,7 @@ public static class L
         ["set.folder.no"] = ("Pelican can't save there. Choose another folder.", "Pelican ne peut pas enregistrer là. Choisissez un autre dossier."),
         ["set.change"] = ("Change", "Changer"),
         ["set.startup"] = ("Start with Windows", "Démarrer avec Windows"),
-        ["set.startup.why"] = ("Quietly, near the clock, so your PC is always ready to receive.", "Discrètement, près de l'horloge : votre PC est toujours prêt à recevoir."),
+        ["set.startup.why"] = ("Quietly, near the clock, ready or offline as you left it.", "Discrètement, près de l'horloge, prêt ou hors ligne comme vous l'avez laissé."),
         ["set.version"] = ("Version {0}", "Version {0}"),
         ["set.check"] = ("Check for updates", "Rechercher une mise à jour"),
         ["set.check.why"] = ("Pelican only looks when you ask.", "Pelican ne vérifie que si vous le demandez."),

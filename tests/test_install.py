@@ -1,6 +1,6 @@
 """Installs, updates and removes test builds of Pelican in a throwaway folder, never touching the real one.
 Usage: PELICAN_OLD=…/Pelican.exe PELICAN_NEW=…/Pelican.exe python tests/test_install.py   (single-file Debug builds, numbers 7 and 8)"""
-import hashlib, http.server, json, os, pathlib, shutil, subprocess, tempfile, threading, time, winreg
+import hashlib, http.server, json, os, pathlib, shutil, socket, subprocess, tempfile, threading, time, winreg
 
 OLD, NEW = (pathlib.Path(os.environ[k]).resolve() for k in ("PELICAN_OLD", "PELICAN_NEW"))
 home = pathlib.Path(tempfile.mkdtemp(prefix="pelican-install-"))
@@ -99,10 +99,15 @@ try:
     Hub.number, Hub.digest = 8, "0" * 64
     check("newer version: shown with its news", shows(do("update"), "newer"))
     bad = do("update"); check("a tampered download is thrown away", shows(bad, "failed") and bad["pid"] == last["pid"] and not spare.exists() and sha(exe) == sha(OLD))
+    def is_open():
+        try: socket.create_connection(("127.0.0.1", 48623), 1).close(); return True
+        except OSError: return False
+    check("ready: the port is open", is_open()); now = do("offline"); check("offline: the port is closed", not now["receiving"] and not is_open())
     Hub.digest = None; identity = sha(data / "identity.json"); do("update")
     (home / "do.said").unlink(); (home / "do").write_text("update")
     now = wait(lambda: said() if said()["what"] == "ready" and said()["pid"] != last["pid"] else None, "the new version"); 
-    check("the new version takes over and receives", now["receiving"] and sha(exe) == sha(NEW) and pathlib.Path(now["exe"]) == exe)
+    check("a restart doesn't reopen the port", not now["receiving"] and not is_open())
+    check("the new version takes over, and receives once switched on", do("ready")["receiving"] and is_open() and sha(exe) == sha(NEW) and pathlib.Path(now["exe"]) == exe)
     wait(lambda: not running(last["pid"]) and not spare.exists(), "the old version to be gone"); last = now
     check("the old one is gone, with no leftover", [f.name for f in exe.parent.iterdir()] == ["Pelican.exe"])
     check("iPhones, folder and startup choice are kept", sha(data / "identity.json") == identity and pathlib.Path(now["folder"]) == files and not now["startup"])

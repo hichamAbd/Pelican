@@ -145,6 +145,31 @@ try:
     with cf.ThreadPoolExecutor(5) as ex: list(ex.map(guess, range(15)))
     check("twenty wrong tries end pairing", wait(lambda: dev()["code"] is None, "pairing to end"))
     check("the paired phone still works", call("GET", "/check", {"X-Pelican-Key": KEY})[1] == "PELICAN-OK")
+
+    print("-- offline")
+    def is_open():
+        try: socket.create_connection(("127.0.0.1", PORT), 1).close(); return True
+        except OSError: return False
+    def switch(state):
+        (home / state).touch(); wait(lambda: not (home / state).exists(), state); return dev()["receiving"]
+    (home / "pair").touch(); wait(lambda: dev()["code"], "a code on screen")
+    k = trusted.wrap_socket(socket.create_connection(("127.0.0.1", PORT)), server_hostname=name)
+    h, b = form("halfway.mov", b"x" * 3_000_000)
+    k.sendall(("POST /send HTTP/1.1\r\nHost: x\r\nX-Pelican-Key: " + KEY + "\r\nContent-Type: " + h["Content-Type"] + f"\r\nContent-Length: {len(b)}\r\n\r\n").encode() + b[:1_500_000])
+    wait(lambda: list(folder.glob("*.pelican-part")), "the transfer to start")
+    on = switch("offline")
+    check("offline closes the port", not on and not is_open())
+    check("a transfer under way is cut, with nothing left behind", not list(folder.glob("*.pelican-part")) and not list(folder.glob("halfway*")))
+    check("offline ends the pairing on screen", dev()["code"] is None)
+    check("the choice is saved", json.loads((home / "pelican.json").read_text(encoding="utf-8"))["Offline"] is True)
+    lock = open(home / "pelican.json", "rb"); threading.Timer(1.2, lock.close).start(); on = switch("ready"); k.close()
+    check("ready opens it again, same certificate, same phones", on and call("GET", "/check", {"X-Pelican-Key": KEY})[1] == "PELICAN-OK")
+    states = [switch(s) for s in ("offline", "ready") * 5]
+    check("switching ten times in a row works", states == [False, True] * 5 and send("after.jpg", b"ok")[0] == 200)
+    lock = open(home / "pelican.json", "rb"); (home / "offline").touch(); t = time.time()
+    while is_open() and time.time() - t < 6: pass
+    quick = time.time() - t; lock.close(); wait(lambda: not (home / "offline").exists(), "offline")
+    check("a blocked settings file doesn't delay closing", quick < 1.9, f"{quick:.1f} s")
 except Exception:
     log = home / "errors.txt"
     print("\nPelican's own errors:\n" + (log.read_text(encoding="utf-8")[-4000:] if log.exists() else "none"), f"\nstill running: {proc.poll() is None}", flush=True)

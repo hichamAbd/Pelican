@@ -39,7 +39,7 @@ public sealed class Receiver : IAsyncDisposable
     readonly Store store; readonly Pairing pairing; readonly Identity identity;
     readonly object gate = new();
     readonly Dictionary<string, int> batches = new();
-    WebApplication? app;
+    WebApplication? app; int saving;
 
     public event Action<Incoming>? Started;
     public event Action<Incoming>? Progress;
@@ -73,7 +73,12 @@ public sealed class Receiver : IAsyncDisposable
         await app.StartAsync();
     }
 
-    public async ValueTask DisposeAsync() { if (app is not null) await app.DisposeAsync(); }
+    /// <summary>Closes the port at once. A file on its way is cut, and its beginning is deleted before this returns.</summary>
+    public async ValueTask DisposeAsync()
+    {
+        if (app is not null) await app.DisposeAsync();
+        for (int i = 0; i < 60 && Volatile.Read(ref saving) > 0; i++) await Task.Delay(50);
+    }
 
     static Task Say(HttpContext c, int status, string text)
     {
@@ -150,6 +155,7 @@ public sealed class Receiver : IAsyncDisposable
         var part = Path.Combine(folder, "." + Guid.NewGuid().ToString("N") + ".pelican-part");
         var info = new Incoming { Name = name, Phone = phone.Name, Total = total };
         Received? done = null;
+        Interlocked.Increment(ref saving);
         Started?.Invoke(info);
         try
         {
@@ -172,6 +178,7 @@ public sealed class Receiver : IAsyncDisposable
         finally
         {
             if (done is null) try { File.Delete(part); } catch (IOException) { }
+            Interlocked.Decrement(ref saving);
             Finished?.Invoke(info, done);
         }
     }

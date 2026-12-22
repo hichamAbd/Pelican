@@ -26,6 +26,8 @@ public partial class App : Application
     public Receiver? receiver;
 
     Mutex? running; MainWindow? window; Forms.NotifyIcon? tray;
+    Forms.ToolStripItem? trayState; System.Drawing.Icon? iconReady, iconOffline;
+    readonly SemaphoreSlim door = new(1, 1);   // opening and closing the port never overlap
     readonly List<Received> toAnnounce = new(); DispatcherTimer? announce; Action? onNoteClick;
     string? devDir = null;
 
@@ -73,9 +75,40 @@ public partial class App : Application
 #endif
     }
 
+    /// <summary>Offline means the port is closed, not just ignored. False when the choice couldn't be saved for the next start.</summary>
+    public async Task<bool> SetOffline(bool offline)
+    {
+        var write = Task.Run(() => Store.SetOffline(offline));
+        if (offline) { Pairing.Close(); await StopReceiving(); Problem = ""; }   // the port closes even if saving has to wait
+        bool kept = await write;
+        if (!offline) await StartReceiving();
+        ShowState();
+        return kept;
+    }
+
+    void ShowState()
+    {
+        if (tray is not null)
+        {
+            tray.Icon = Receiving ? iconReady : iconOffline;
+            tray.Text = "Pelican : " + L.T(Receiving ? "state.ready" : "state.offline").ToLower();
+            trayState!.Text = L.T(Receiving ? "tray.offline" : "tray.ready");
+            trayState.Visible = Installer.NetworkAllowed || devDir is not null;
+        }
+        window?.StateChangedByOwner();
+    }
+
     public async Task StartReceiving()
     {
-        if (receiver is not null || devDir is null && !Installer.NetworkAllowed) return;
+        await door.WaitAsync();
+        try { await OpenDoor(); }
+        finally { door.Release(); }
+        ShowState();
+    }
+
+    async Task OpenDoor()
+    {
+        if (receiver is not null || Store.Offline || devDir is null && !Installer.NetworkAllowed) return;
         var file = Path.Combine(Store.Dir, "identity.json");
         Identity = Identity.Load(file) ?? await Task.Run(() => Identity.Create(file, Identity.CurrentHost()));
         Problem = Identity.Host == Identity.CurrentHost() ? "" : L.T("status.renamed", Identity.Host);
@@ -85,7 +118,6 @@ public partial class App : Application
         r.Finished += (i, done) => Dispatcher.BeginInvoke(() => { window?.Landed(i); if (done is not null) Announce(done); });
         try { await r.Start(devDir is not null || Installer.Test("PELICAN_HOME") is not null); receiver = r; }
         catch (IOException) { Problem = L.T("status.port"); await r.DisposeAsync(); }
-        window?.Refresh();
     }
 
     void ShowWindow()
@@ -106,12 +138,27 @@ public partial class App : Application
         var menu = new Forms.ContextMenuStrip();
         menu.Items.Add(L.T("tray.open"), null, (_, _) => ShowWindow());
         menu.Items.Add(L.T("openfolder"), null, (_, _) => OpenFolder());
+        trayState = menu.Items.Add("", null, async (_, _) => await SetOffline(Receiving));
+        menu.Items.Add(new Forms.ToolStripSeparator());
         menu.Items.Add(L.T("tray.quit"), null, (_, _) => Quit());
         tray = new Forms.NotifyIcon { Text = "Pelican", ContextMenuStrip = menu, Visible = devDir is null };
-        using (var icon = GetResourceStream(new Uri("pack://application:,,,/assets/pelican.ico")).Stream) tray.Icon = new System.Drawing.Icon(icon, Forms.SystemInformation.SmallIconSize);
+        using (var icon = GetResourceStream(new Uri("pack://application:,,,/assets/pelican.ico")).Stream) iconReady = new System.Drawing.Icon(icon, Forms.SystemInformation.SmallIconSize);
+        iconOffline = Faded(iconReady);
+        tray.Icon = iconOffline;
         tray.MouseClick += (_, a) => { if (a.Button == Forms.MouseButtons.Left) ShowWindow(); };
         tray.BalloonTipClicked += (_, _) => onNoteClick?.Invoke();
         announce = new DispatcherTimer(TimeSpan.FromSeconds(2.5), DispatcherPriority.Normal, (_, _) => Tell(), Dispatcher) { IsEnabled = false };
+    }
+
+    /// <summary>The same pelican in grey, so one look near the clock tells the state.</summary>
+    internal static System.Drawing.Icon Faded(System.Drawing.Icon icon)
+    {
+        using var from = icon.ToBitmap();
+        using var to = new System.Drawing.Bitmap(from.Width, from.Height);
+        using var how = new System.Drawing.Imaging.ImageAttributes();
+        how.SetColorMatrix(new System.Drawing.Imaging.ColorMatrix(new[] { new[] { .18f, .18f, .18f, 0, 0 }, new[] { .35f, .35f, .35f, 0, 0 }, new[] { .07f, .07f, .07f, 0, 0 }, new[] { 0, 0, 0, 1f, 0 }, new[] { .36f, .36f, .36f, 0, 1 } }));
+        using (var g = System.Drawing.Graphics.FromImage(to)) g.DrawImage(from, new System.Drawing.Rectangle(0, 0, to.Width, to.Height), 0, 0, from.Width, from.Height, System.Drawing.GraphicsUnit.Pixel, how);
+        return System.Drawing.Icon.FromHandle(to.GetHicon());   // made once, kept until Pelican closes
     }
 
     // Files sent together make one notification, not one each.
@@ -130,9 +177,14 @@ public partial class App : Application
 
     public async Task StopReceiving()
     {
-        if (receiver is not { } r) return;
-        receiver = null;
-        await r.DisposeAsync();
+        await door.WaitAsync();
+        try
+        {
+            if (receiver is not { } r) return;
+            receiver = null;
+            await r.DisposeAsync();
+        }
+        finally { door.Release(); }
     }
 
     public async void Quit()

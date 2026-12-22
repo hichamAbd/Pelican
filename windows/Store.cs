@@ -33,6 +33,7 @@ public sealed class Store
     sealed class Data
     {
         public string? Folder { get; set; }
+        public bool Offline { get; set; }
         public List<Phone> Phones { get; set; } = new();
         public List<Received> Received { get; set; } = new();
     }
@@ -60,6 +61,19 @@ public sealed class Store
 
     public string Folder => data.Folder ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads", "Pelican");
     public void SetFolder(string folder) { lock (gate) { data.Folder = folder; Save(); } }
+    /// <summary>The owner's choice, kept until they change it: a restart must never reopen the port by itself.</summary>
+    public bool Offline { get { lock (gate) return data.Offline; } }
+
+    /// <summary>False when the choice holds for now but couldn't be written down.</summary>
+    public bool SetOffline(bool offline)
+    {
+        lock (gate)
+        {
+            data.Offline = offline;
+            try { Save(); return true; } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return false; }
+        }
+    }
+
     public Phone[] Phones { get { lock (gate) return data.Phones.ToArray(); } }
     public Received[] Received { get { lock (gate) return data.Received.ToArray(); } }
 

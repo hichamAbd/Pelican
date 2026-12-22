@@ -49,7 +49,7 @@ public partial class MainWindow : Window
         ReceivedTitle.Text = L.T("received"); ReceivedEmpty.Text = L.T("received.empty");
         PhonesTitle.Text = L.T("phones"); PhonesEmpty.Text = L.T("phones.empty");
         ScanTitle.Text = L.T("pair.scan"); ScanWhy.Text = L.T("pair.scan.why"); NameLabel.Text = L.T("pair.name"); CodeLabel.Text = L.T("pair.code");
-        PhoneName.Text = "iPhone";
+        PhoneName.Text = "iPhone"; Online.ToolTip = L.T("state.switch");
         SettingsButton.ToolTip = SettingsTitle.Text = L.T("settings"); System.Windows.Automation.AutomationProperties.SetName(SettingsButton, L.T("settings"));
         FolderLabel.Text = L.T("set.folder"); FolderChange.Content = L.T("set.change");
         StartupLabel.Text = L.T("set.startup"); StartupWhy.Text = L.T("set.startup.why");
@@ -68,18 +68,20 @@ public partial class MainWindow : Window
 
     public void Refresh()
     {
-        bool setup = mode == Mode.Install || !app.Receiving && app.Problem.Length == 0;
+        bool setup = mode == Mode.Install || !app.Receiving && !app.Store.Offline && app.Problem.Length == 0;
         SetupPanel.Visibility = setup ? Visibility.Visible : Visibility.Collapsed;
         SettingsPanel.Visibility = !setup && settings ? Visibility.Visible : Visibility.Collapsed;
         SettingsButton.Visibility = !setup && !settings && !pairing ? Visibility.Visible : Visibility.Collapsed;
         PairPanel.Visibility = !setup && pairing ? Visibility.Visible : Visibility.Collapsed;
         Home.Visibility = !setup && !pairing && !settings ? Visibility.Visible : Visibility.Collapsed;
         AddButton.Visibility = app.Receiving && !pairing && !settings ? Visibility.Visible : Visibility.Collapsed;
+        Online.Visibility = setup ? Visibility.Collapsed : Visibility.Visible;
+        Online.IsChecked = app.Receiving; Online.Content = L.T(app.Receiving ? "state.ready" : "state.offline");
         var net = mode == Mode.Normal ? "setup.net." : File.Exists(Installer.Exe) ? "setup.again." : "setup.";
         SetupTitle.Text = L.T(net + "title"); SetupText.Text = L.T(net + "text"); SetupButton.Content = L.T(net + "go");
 
         var phones = app.Store.Phones;
-        Status.Text = app.Problem.Length > 0 ? app.Problem : !app.Receiving ? L.T("status.off") : phones.Length == 0 ? L.T("status.nophone") : L.T("status.ready");
+        Status.Text = app.Problem.Length > 0 ? app.Problem : setup ? L.T("status.off") : !app.Receiving ? L.T("status.offline") : phones.Length == 0 ? L.T("status.nophone") : L.T("status.ready");
         PhoneList.ItemsSource = phones.Select(p => new PhoneRow { Id = p.Id, Name = p.Name, Detail = p.LastUsed is { } t ? L.T("phone.last", L.When(t)) : L.T("phone.never") }).ToList();
         PhonesEmpty.Visibility = phones.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
 
@@ -88,6 +90,20 @@ public partial class MainWindow : Window
         foreach (var f in active) files.Add(f);
         foreach (var r in app.Store.Received) files.Add(new FileRow { Path = r.Path, Name = r.Name, Detail = $"{r.Phone} · {L.Size(r.Size)}", Right = L.When(r.When) });
         ReceivedEmpty.Visibility = files.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    async void OnlineClicked(object s, RoutedEventArgs e)
+    {
+        bool offline = Online.IsChecked != true;
+        Online.IsEnabled = false;
+        try { if (!await app.SetOffline(offline)) Status.Text = L.T("state.notkept"); }
+        finally { Online.IsEnabled = true; }
+    }
+
+    public void StateChangedByOwner()
+    {
+        if (pairing && !app.Receiving) EndPairing();
+        Refresh();
     }
 
     public void Incoming(Incoming i)

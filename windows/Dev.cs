@@ -35,13 +35,15 @@ sealed class Dev
         var one = new object();
         void Write() { lock (one) Store.WriteAtomic(Path.Combine(dir, "dev.json"), JsonSerializer.Serialize(new
         {
-            link = app.Identity!.SetupLink(), host = app.Identity.Host, code = app.Pairing.Current?.Code, folder = app.Store.Folder,
+            link = app.Identity!.SetupLink(), host = app.Identity.Host, receiving = app.Receiving, code = app.Pairing.Current?.Code, folder = app.Store.Folder,
             root = PemEncoding.WriteString("CERTIFICATE", app.Identity.RootDer), leaf = PemEncoding.WriteString("CERTIFICATE", app.Identity.Current().RawData),
         })); }
         app.Pairing.Changed += Write;
         window.BeginPairing();
         Write();
-        while (!File.Exists(Path.Combine(dir, "stop"))) { if (File.Exists(Path.Combine(dir, "pair"))) { File.Delete(Path.Combine(dir, "pair")); window.BeginPairing(); } await Task.Delay(150); }
+        while (!File.Exists(Path.Combine(dir, "stop"))) { if (File.Exists(Path.Combine(dir, "pair"))) { File.Delete(Path.Combine(dir, "pair")); window.BeginPairing(); }
+            foreach (var state in new[] { "offline", "ready" }) if (File.Exists(Path.Combine(dir, state))) { await app.SetOffline(state == "offline"); Write(); File.Delete(Path.Combine(dir, state)); }
+            await Task.Delay(150); }
         app.Quit();
     }
 
@@ -66,6 +68,7 @@ sealed class Dev
                 case "openfolder": app.OpenFolder(); break;
                 case "folder": w.UseFolder(order[1]); break;
                 case "startup-off": Installer.StartsWithWindows = false; break;
+                case "offline": case "ready": await app.SetOffline(order[0] == "offline"); break;
                 case "update": await w.Update(); break;
                 case "uninstall": await w.Uninstall(); return;
                 case "quit": app.Quit(); return;
@@ -83,18 +86,31 @@ sealed class Dev
             using (var c = v.RenderOpen()) c.DrawImage((ImageSource)app.Resources["PelicanIcon"], new Rect(0, 0, size, size));
             Save(v, size, size, 96, Path.Combine(to, $"icon-{size}.png"));
         }
+        using (var ico = Application.GetResourceStream(new Uri("pack://application:,,,/assets/pelican.ico")).Stream)
+        using (var icon = new System.Drawing.Icon(ico, 32, 32))
+        using (var both = new System.Drawing.Bitmap(320, 160))
+        {
+            // Near the clock: ready and offline, on a light and on a dark taskbar.
+            using (var g = System.Drawing.Graphics.FromImage(both))
+            {
+                g.Clear(System.Drawing.Color.FromArgb(238, 243, 250)); g.FillRectangle(System.Drawing.Brushes.Black, 160, 0, 160, 160);
+                foreach (int x in new[] { 0, 160 }) { g.DrawImage(icon.ToBitmap(), x + 12, 48, 64, 64); g.DrawImage(App.Faded(icon).ToBitmap(), x + 84, 48, 64, 64); }
+            }
+            both.Save(Path.Combine(to, "tray.png"));
+        }
         ((FrameworkElement)w.Content).SetResourceReference(System.Windows.Controls.Panel.BackgroundProperty, "Paper");
         foreach (bool dark in new[] { false, true })
         {
             app.ApplyTheme(dark);
-            foreach (var view in new[] { "home", "settings", "pair" })
+            foreach (var view in new[] { "home", "offline", "settings", "pair" })
             {
+                await app.SetOffline(view == "offline");
                 if (view == "settings") w.OpenSettings(null, null);
                 if (view == "pair") w.BeginPairing();
                 await Task.Delay(400);
                 var root = (FrameworkElement)w.Content; int W = (int)root.ActualWidth, H = (int)root.ActualHeight;
                 Save(root, W, H, 144, Path.Combine(to, $"{view}-{(dark ? "dark" : "light")}.png"));
-                if (view != "home") typeof(MainWindow).GetMethod(view == "pair" ? "ClosePairing" : "CloseSettings", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.Invoke(w, new object?[] { null, null });
+                if (view is "settings" or "pair") typeof(MainWindow).GetMethod(view == "pair" ? "ClosePairing" : "CloseSettings", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.Invoke(w, new object?[] { null, null });
             }
         }
         app.Quit();

@@ -22,6 +22,8 @@ iPhone to Windows file sending over the home Wi-Fi. The owner is not a developer
 - Saving can fail when an antivirus holds the file: `Store.WriteAtomic` waits. Never let a failed save close Pelican or claim something was done.
 - An update never replaces the file of a running Pelican: the new version waits for the old one to close, then puts itself in place.
 
+- Ready / Offline (the owner's request): Offline stops the server, so the port is really closed. Only the owner reopens it: never on restart, update or pairing. `App.SetOffline` is the one way to change it.
+
 ## Tests
 - `python tests/test_receiver.py` attacks the real app on this PC only. `python tests/serve.py` serves the page; `python tests/test_shortcut.py` runs the generated Shortcut in a simulator (needs `tests/out/`, saved from the page).
 - `python tests/test_install.py` installs, updates and uninstalls test builds in a throwaway folder (see its first lines). It never touches the owner's own Pelican: keep it that way.

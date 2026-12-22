@@ -45,13 +45,31 @@
             <ControlTemplate.Triggers>
               <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Box" Property="Background" Value="{DynamicResource Hover}"/></Trigger>
               <Trigger Property="IsChecked" Value="True">
-                <Setter TargetName="Box" Property="Background" Value="{DynamicResource Red}"/><Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource Red}"/>
+                <Setter TargetName="Box" Property="Background" Value="{DynamicResource Red}"/><Setter TargetName="Box" Property="BorderThickness" Value="0"/><Setter TargetName="Tick" Property="Margin" Value="1.5,1.5,0,0"/>
                 <Setter TargetName="Tick" Property="Visibility" Value="Visible"/>
               </Trigger>
             </ControlTemplate.Triggers>
           </ControlTemplate>
         </Setter.Value>
       </Setter>
+    </Style>
+    <Style x:Key="Switch" TargetType="CheckBox">
+      <Setter Property="Foreground" Value="{DynamicResource Ink}"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="CheckBox">
+        <DockPanel x:Name="All" Background="Transparent">
+          <Border x:Name="Track" Width="40" Height="22" CornerRadius="11" BorderThickness="1.5" BorderBrush="{DynamicResource Muted}" Background="{DynamicResource Card}" VerticalAlignment="Center">
+            <Ellipse x:Name="Knob" Width="12" Height="12" Margin="4,0" Fill="{DynamicResource Muted}" HorizontalAlignment="Left"/>
+          </Border>
+          <ContentPresenter VerticalAlignment="Center" Margin="10,0,0,0"/>
+        </DockPanel>
+        <ControlTemplate.Triggers>
+          <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Track" Property="Background" Value="{DynamicResource Hover}"/></Trigger>
+          <Trigger Property="IsChecked" Value="True">
+            <Setter TargetName="Track" Property="Background" Value="{DynamicResource Ink}"/><Setter TargetName="Track" Property="BorderThickness" Value="0"/><Setter TargetName="Knob" Property="Margin" Value="5.5,0"/>
+            <Setter TargetName="Knob" Property="Fill" Value="{DynamicResource Paper}"/><Setter TargetName="Knob" Property="HorizontalAlignment" Value="Right"/>
+          </Trigger>
+          <Trigger Property="IsEnabled" Value="False"><Setter TargetName="All" Property="Opacity" Value="0.5"/></Trigger>
+        </ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter>
     </Style>
     <Style x:Key="Primary" TargetType="Button" BasedOn="{StaticResource Base}">
       <Setter Property="Background" Value="{DynamicResource Red}"/><Setter Property="Foreground" Value="{DynamicResource OnRed}"/>

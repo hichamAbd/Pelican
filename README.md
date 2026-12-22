@@ -16,6 +16,10 @@ Send photos and files from an iPhone straight to a Windows PC, encrypted, over y
 - On the PC: `%LOCALAPPDATA%\Pelican` (paired iPhones, list of received files, certificate). Files land in `Downloads\Pelican`, or the folder chosen in Settings.
 - On the iPhone: `pelican-key.txt` in the Shortcuts folder of iCloud Drive. It only allows sending files to that PC.
 
+## Closing the door
+
+The switch under Pelican's name: **Ready** opens port 48620, **Offline** closes it. Pelican remembers the choice after a restart. The menu of its icon near the clock does the same, and the icon turns grey while offline.
+
 ## New versions
 
 Settings (the gear), **Check for updates**. Pelican asks GitHub only when you tap it, and installs the file only if it is exactly the one GitHub announced.
