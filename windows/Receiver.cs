@@ -28,7 +28,12 @@ public sealed class Incoming
 /// <summary>The only door into the PC: HTTPS, and nothing is written to disk before the phone's key has been checked.</summary>
 public sealed class Receiver : IAsyncDisposable
 {
+#if DEBUG
+    // Tests use their own port, so they never meet the Pelican installed on this PC.
+    public static readonly int Port = int.TryParse(Environment.GetEnvironmentVariable("PELICAN_PORT"), out var p) ? p : 48620;
+#else
     public const int Port = 48620;
+#endif
     const string SetupPage = "https://hichamabd.github.io";
 
     readonly Store store; readonly Pairing pairing; readonly Identity identity;

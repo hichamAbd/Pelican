@@ -5,6 +5,7 @@ import base64, json, os, pathlib, plistlib, re, shutil, socket, ssl, subprocess,
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 lines = (ROOT / "tests/out/code.txt").read_text().splitlines()
 acts = [plistlib.loads(base64.b64decode(l)) for l in lines]
+PORT = 48622   # the Shortcut itself says 48620; the simulator connects here instead
 results = []
 def check(name, ok, note=""): results.append(bool(ok)); print(("ok    " if ok else "FAIL  ") + name + (f"  [{note}]" if note else ""))
 
@@ -61,6 +62,7 @@ class Phone:
                 if n == "documentpicker.open": r = self.cloud.get(p["WFGetFilePath"]); assert r is not None or p["WFFileErrorIfNotFound"] is False
                 elif n == "documentpicker.save": self.cloud[p["WFFileDestinationPath"]] = value(p["WFInput"]["Value"])
                 elif n == "detect.text": r = value(p["WFInput"]["Value"])
+                elif n == "text.match": r = re.findall(p["WFMatchTextPattern"], txt(p["text"]))
                 elif n == "gettext": r = txt(p["WFTextActionText"])
                 elif n == "setvariable": var[p["WFVariableName"]] = value(p["WFInput"]["Value"])
                 elif n == "ask": self.asked += 1; r = self.code
@@ -78,11 +80,11 @@ class Phone:
                             assert f["WFItemType"] == 5; fn, data = value(f["WFValue"]["Value"]["Value"])
                             body += f'--Boundary-9F\r\nContent-Disposition: form-data; name="{k}"; filename="{fn}"\r\nContent-Type: image/heic\r\n\r\n'.encode() + data + b"\r\n"
                         body += b"--Boundary-9F--\r\n"
-                    c = http.client.HTTPSConnection(host, int(port)); c.sock = ctx.wrap_socket(socket.create_connection(("127.0.0.1", int(port))), server_hostname=host)
+                    c = http.client.HTTPSConnection(host, int(port)); c.sock = ctx.wrap_socket(socket.create_connection(("127.0.0.1", PORT)), server_hostname=host)
                     c.request(p["WFHTTPMethod"], path, body, h); r = c.getresponse().read().decode(); c.close()
                 elif n == "conditional" and p["WFControlFlowMode"] == 0:
-                    v = str(value(p["WFInput"]["Variable"]["Value"]) or ""); s = p["WFConditionalActionString"]
-                    yes = {999: s not in v, 8: v.startswith(s)}[p["WFCondition"]]; mid, last = block(i)
+                    assert p["WFCondition"] == 100 and "WFConditionalActionString" not in p
+                    yes = bool(value(p["WFInput"]["Variable"]["Value"])); mid, last = block(i)
                     if yes: go(i + 1, mid or last)
                     elif mid: go(mid + 1, last)
                     i = last
@@ -100,7 +102,7 @@ class Phone:
 
 home = pathlib.Path(tempfile.mkdtemp(prefix="pelican-test-")); folder = home / "in"
 (home / "pelican.json").write_text(json.dumps({"Folder": str(folder), "Phones": [], "Received": []}))
-proc = subprocess.Popen([str(ROOT / "windows/bin/Debug/net10.0-windows/Pelican.exe")], env={"DOTNET_ROOT": str(pathlib.Path.home() / "dotnet-sdk-10"), **os.environ, "PELICAN_DEV": str(home)})
+proc = subprocess.Popen([str(ROOT / "windows/bin/Debug/net10.0-windows/Pelican.exe")], env={"DOTNET_ROOT": str(pathlib.Path.home() / "dotnet-sdk-10"), **os.environ, "PELICAN_DEV": str(home), "PELICAN_PORT": str(PORT)})
 try:
     info = None
     for _ in range(400):

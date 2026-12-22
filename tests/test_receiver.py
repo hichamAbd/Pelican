@@ -3,11 +3,11 @@ import concurrent.futures as cf, datetime, http.client, json, os, pathlib, shuti
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 EXE = pathlib.Path(os.environ.get("PELICAN_EXE", ROOT / "windows/bin/Debug/net10.0-windows/Pelican.exe"))
-PORT = 48620
+PORT = 48621
 home = pathlib.Path(tempfile.mkdtemp(prefix="pelican-test-"))
 folder = home / "in"
 (home / "pelican.json").write_text(json.dumps({"Folder": str(folder), "Phones": [], "Received": []}))
-proc = subprocess.Popen([str(EXE)], env={"DOTNET_ROOT": str(pathlib.Path.home() / "dotnet-sdk-10"), **os.environ, "PELICAN_DEV": str(home)})
+proc = subprocess.Popen([str(EXE)], env={"DOTNET_ROOT": str(pathlib.Path.home() / "dotnet-sdk-10"), **os.environ, "PELICAN_DEV": str(home), "PELICAN_PORT": str(PORT)})
 results = []
 import warnings; warnings.simplefilter("ignore", DeprecationWarning)
 
