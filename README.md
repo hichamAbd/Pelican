@@ -1,0 +1,21 @@
+# Pelican
+
+Send photos and files from an iPhone straight to a Windows PC, encrypted, over your own Wi-Fi. In any app: **Share**, then **Send with Pelican**.
+
+- **Windows app:** [download Pelican.exe](https://github.com/hichamAbd/Pelican/releases/latest)
+- **iPhone:** in Pelican, choose **Add an iPhone** and scan the code. It opens the [setup page](https://hichamabd.github.io/Pelican/).
+
+## How it stays private
+
+- Files go from the phone to the PC directly. No account, no server in between, no tracking.
+- The PC makes its own certificate. The QR code on its screen carries it to the iPhone, which then refuses any computer pretending to be that PC. The key that signed it is thrown away at once, and it is valid for that PC's name only.
+- Each iPhone gets its own key, using a 6-digit code that works once. The PC keeps only a fingerprint of the key. Removing an iPhone in Pelican blocks it at once.
+
+## What is stored, and where
+
+- On the PC: `%LOCALAPPDATA%\Pelican` (paired iPhones, list of received files, certificate). Files land in `Downloads\Pelican`.
+- On the iPhone: `pelican-key.txt` in the Shortcuts folder of iCloud Drive. It only allows sending files to that PC.
+
+## Removing it
+
+Quit Pelican from its icon near the clock, then delete `%LOCALAPPDATA%\Programs\Pelican`, `%LOCALAPPDATA%\Pelican`, its Start menu shortcut and its entry in Windows' startup apps. On the iPhone: Settings, General, VPN & Device Management, Pelican, Remove Profile, then delete the Shortcut.

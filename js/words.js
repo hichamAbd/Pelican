@@ -1,0 +1,38 @@
+const en = {
+  title: 'Pelican: iPhone setup', lede: 'Three steps, once. After that: Share, then Send with Pelican.',
+  lost: 'Open Pelican on your PC, choose Add an iPhone, and scan the code with this iPhone’s camera.',
+  lostNote: 'Pelican sends files from an iPhone straight to a Windows PC on the same Wi-Fi, encrypted. No account, no server in between.',
+  download: 'Get Pelican for Windows',
+  s1: 'Trust your PC', s1a: 'This installs your PC’s certificate, its ID card. Your iPhone will then refuse any computer pretending to be it.',
+  s1b: 'Get the certificate', s1c: 'Nothing happened? Save it as a file, then tap it in Files.',
+  s1l: ['Tap Allow, then open the Settings app.', 'Tap Profile Downloaded near the top, then Install.', 'Still in Settings: General, About, Certificate Trust Settings (at the very bottom).', 'Switch on Pelican.'],
+  s2: 'Check the link', s2a: 'Your iPhone looks for your PC on the Wi-Fi and checks its ID card.', s2b: 'Check now', s2wait: 'Looking for your PC…',
+  s2ok: 'It works. Your iPhone found your PC and trusts it.',
+  s2no: 'No answer from your PC. Check that Pelican is open on it, that both are on the same Wi-Fi, and that Pelican is switched on in Certificate Trust Settings.',
+  s3: 'Add the Shortcut', s3a: 'Copy the code, then use your Paste helper.', s3b: 'Copy the Shortcut', s3done: 'Copied',
+  s3l: ['Run Paste helper.', 'In Shortcuts, create a new shortcut and name it Send with Pelican.', 'Add any action, long-press it, tap Paste Below, then delete the first action.', 'In the shortcut’s details, switch on Show in Share Sheet.'],
+  last: 'Now share a photo and choose Send with Pelican. The first time, it asks for the 6-digit code shown on your PC.',
+  safari: 'This page must be open in Safari.',
+  about: 'Lets this iPhone recognise your own PC when you send it files with Pelican. It is valid for that PC only.',
+  comment: 'Pelican: sends what you share to your PC, encrypted, over your Wi-Fi.', code: 'Code shown on your PC',
+};
+const fr = {
+  title: 'Pelican : réglage de l’iPhone', lede: 'Trois étapes, une seule fois. Ensuite : Partager, puis Envoyer avec Pelican.',
+  lost: 'Ouvrez Pelican sur votre PC, choisissez Ajouter un iPhone et scannez le code avec l’appareil photo de cet iPhone.',
+  lostNote: 'Pelican envoie les fichiers d’un iPhone directement vers un PC Windows sur le même Wi-Fi, chiffrés. Aucun compte, aucun serveur entre les deux.',
+  download: 'Télécharger Pelican pour Windows',
+  s1: 'Faire confiance à votre PC', s1a: 'Ceci installe le certificat de votre PC, sa carte d’identité. L’iPhone refusera ensuite tout ordinateur qui se ferait passer pour lui.',
+  s1b: 'Obtenir le certificat', s1c: 'Rien ne se passe ? Enregistrez-le comme fichier, puis touchez-le dans Fichiers.',
+  s1l: ['Touchez Autoriser, puis ouvrez l’app Réglages.', 'Touchez Profil téléchargé, vers le haut, puis Installer.', 'Toujours dans Réglages : Général, Informations, Réglages des certificats (tout en bas).', 'Activez Pelican.'],
+  s2: 'Vérifier la liaison', s2a: 'L’iPhone cherche votre PC sur le Wi-Fi et vérifie sa carte d’identité.', s2b: 'Vérifier', s2wait: 'Recherche de votre PC…',
+  s2ok: 'Ça marche. L’iPhone a trouvé votre PC et lui fait confiance.',
+  s2no: 'Pas de réponse de votre PC. Vérifiez que Pelican y est ouvert, que les deux sont sur le même Wi-Fi et que Pelican est activé dans Réglages des certificats.',
+  s3: 'Ajouter le raccourci', s3a: 'Copiez le code, puis utilisez votre Paste helper.', s3b: 'Copier le raccourci', s3done: 'Copié',
+  s3l: ['Lancez Paste helper.', 'Dans Raccourcis, créez un raccourci et nommez-le Envoyer avec Pelican.', 'Ajoutez une action quelconque, maintenez le doigt dessus, touchez Coller en dessous, puis supprimez la première action.', 'Dans les détails du raccourci, activez Afficher dans la feuille de partage.'],
+  last: 'Partagez maintenant une photo et choisissez Envoyer avec Pelican. La première fois, il demande le code à 6 chiffres affiché sur votre PC.',
+  safari: 'Cette page doit être ouverte dans Safari.',
+  about: 'Permet à cet iPhone de reconnaître votre propre PC quand vous lui envoyez des fichiers avec Pelican. Valable pour ce PC uniquement.',
+  comment: 'Pelican : envoie ce que vous partagez vers votre PC, chiffré, par votre Wi-Fi.', code: 'Code affiché sur votre PC',
+};
+export const lang = (navigator.languages?.[0] || navigator.language || 'en').toLowerCase().startsWith('fr') ? 'fr' : 'en';
+export const words = lang === 'fr' ? fr : en;

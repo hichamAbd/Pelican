@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; worker-src 'self'; connect-src 'self' https://*.local:48620; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<title>Pelican</title>
+<link rel="icon" href="icons/pelican.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="css/setup.css">
+</head>
+<body>
+<div class="edge" aria-hidden="true"></div>
+<main>
+  <header><img src="icons/pelican.svg" alt="" width="56" height="56"><h1>Pelican</h1></header>
+  <section id="lost" hidden>
+    <p class="lede" data-w="lost"></p><p data-w="lostNote"></p>
+    <p><a class="button" href="https://github.com/hichamAbd/Pelican/releases/latest" data-w="download"></a></p>
+  </section>
+  <div id="steps" hidden>
+    <p class="lede" data-w="lede"></p>
+    <p class="to"><span id="pc"></span></p>
+    <section><h2><b>1</b><span data-w="s1"></span></h2><p data-w="s1a"></p>
+      <button id="get" class="button" data-w="s1b"></button>
+      <p class="small"><a id="save" download="pelican.mobileconfig" data-w="s1c"></a></p>
+      <ol data-list="s1l"></ol></section>
+    <section><h2><b>2</b><span data-w="s2"></span></h2><p data-w="s2a"></p>
+      <button id="check" class="button" data-w="s2b"></button><p id="answer" role="status"></p></section>
+    <section><h2><b>3</b><span data-w="s3"></span></h2><p data-w="s3a"></p>
+      <button id="copy" class="button" data-w="s3b"></button><ol data-list="s3l"></ol></section>
+    <p class="last" data-w="last"></p>
+    <p class="small" data-w="safari"></p>
+  </div>
+</main>
+<script type="module" src="js/setup.js"></script>
+</body>
+</html>

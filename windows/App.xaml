@@ -1,0 +1,50 @@
+<Application x:Class="PelicanApp.App" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" ShutdownMode="OnExplicitShutdown">
+  <Application.Resources>
+    <SolidColorBrush x:Key="Paper" Color="#EAF1F8"/><SolidColorBrush x:Key="Card" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="Ink" Color="#14284B"/><SolidColorBrush x:Key="Muted" Color="#4A5F82"/>
+    <SolidColorBrush x:Key="Line" Color="#C3D2E3"/><SolidColorBrush x:Key="Red" Color="#C8313A"/>
+    <SolidColorBrush x:Key="OnRed" Color="#FFFFFF"/><SolidColorBrush x:Key="Hover" Color="#DCE7F2"/>
+    <FontFamily x:Key="Slab">Sitka Heading, Georgia</FontFamily>
+    <FontFamily x:Key="Body">Segoe UI Variable Text, Segoe UI</FontFamily>
+    <FontFamily x:Key="Glyphs">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
+
+    <DrawingImage x:Key="PelicanIcon"><DrawingImage.Drawing><DrawingGroup>
+      <GeometryDrawing Brush="#14284B"><GeometryDrawing.Geometry><RectangleGeometry Rect="0,0,64,64" RadiusX="14" RadiusY="14"/></GeometryDrawing.Geometry></GeometryDrawing>
+      <GeometryDrawing Brush="#F4F8FC" Geometry="M10,57 C9,45 15,40 20,35 C24,31 23,27 19.5,24 C13,18 16,8 26,8 C34,8 38.5,14 36.5,21 C35,27 33,31 34,36 C35,42 43,43 49,48 C52,50.5 53.5,54 53.5,57 Z"/>
+      <GeometryDrawing Brush="#DE3E47" Geometry="M34.5,12.5 L60,23.5 C57,37 43,42 33.5,29.5 Z"/>
+      <GeometryDrawing Geometry="M34.5,12.5 L44.5,27.5 L60,23.5"><GeometryDrawing.Pen><Pen Brush="#F4F8FC" Thickness="2.2" LineJoin="Round" StartLineCap="Round" EndLineCap="Round"/></GeometryDrawing.Pen></GeometryDrawing>
+      <GeometryDrawing Brush="#14284B"><GeometryDrawing.Geometry><EllipseGeometry Center="27,15.5" RadiusX="2.3" RadiusY="2.3"/></GeometryDrawing.Geometry></GeometryDrawing>
+    </DrawingGroup></DrawingImage.Drawing></DrawingImage>
+
+    <Style x:Key="Base" TargetType="Button">
+      <Setter Property="FontFamily" Value="{StaticResource Body}"/><Setter Property="FontSize" Value="14"/>
+      <Setter Property="Foreground" Value="{DynamicResource Ink}"/><Setter Property="Background" Value="Transparent"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource Line}"/><Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="Padding" Value="14,7"/><Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+        <Border x:Name="B" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="4" Padding="{TemplateBinding Padding}">
+          <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+        <ControlTemplate.Triggers>
+          <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="Background" Value="{DynamicResource Hover}"/></Trigger>
+          <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="B" Property="BorderBrush" Value="{DynamicResource Ink}"/></Trigger>
+          <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.5"/></Trigger>
+        </ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <Style x:Key="Primary" TargetType="Button" BasedOn="{StaticResource Base}">
+      <Setter Property="Background" Value="{DynamicResource Red}"/><Setter Property="Foreground" Value="{DynamicResource OnRed}"/>
+      <Setter Property="BorderThickness" Value="0"/><Setter Property="Padding" Value="18,9"/><Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+        <Border x:Name="B" Background="{TemplateBinding Background}" CornerRadius="4" Padding="{TemplateBinding Padding}" BorderThickness="2" BorderBrush="Transparent"><ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+        <ControlTemplate.Triggers>
+          <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="Opacity" Value="0.88"/></Trigger>
+          <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="B" Property="BorderBrush" Value="{DynamicResource Ink}"/></Trigger>
+          <Trigger Property="IsEnabled" Value="False"><Setter TargetName="B" Property="Opacity" Value="0.5"/></Trigger>
+        </ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <Style x:Key="Glyph" TargetType="Button" BasedOn="{StaticResource Base}">
+      <Setter Property="FontFamily" Value="{StaticResource Glyphs}"/><Setter Property="FontSize" Value="15"/>
+      <Setter Property="BorderBrush" Value="Transparent"/><Setter Property="Padding" Value="0"/>
+      <Setter Property="Width" Value="32"/><Setter Property="Height" Value="32"/><Setter Property="Foreground" Value="{DynamicResource Muted}"/>
+    </Style>
+  </Application.Resources>
+</Application>

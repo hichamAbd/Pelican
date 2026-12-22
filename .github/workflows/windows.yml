@@ -1,0 +1,33 @@
+# Builds Pelican.exe, attacks it with the security tests, and publishes it on the Releases page.
+name: Windows app
+on:
+  push:
+    branches: [gh-pages]
+    paths: ['windows/**', 'tests/test_receiver.py', '.github/workflows/windows.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: 1
+      PACK: -r win-x64 --self-contained -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=none -p:BuildNumber=${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with: { dotnet-version: 10.0.x }
+      - name: Test the packaged app
+        shell: bash
+        run: |
+          dotnet publish windows -c Debug $PACK -o out/test
+          PELICAN_EXE="$PWD/out/test/Pelican.exe" PYTHONIOENCODING=utf-8 python tests/test_receiver.py
+      - name: Build the published app
+        shell: bash
+        run: |
+          dotnet publish windows -c Release $PACK -o out/app
+          ls -la out/app
+      - name: Publish
+        shell: bash
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: gh release create "v${{ github.run_number }}" out/app/Pelican.exe --target "$GITHUB_SHA" --title "Pelican ${{ github.run_number }}" --notes-file windows/NOTES.md
