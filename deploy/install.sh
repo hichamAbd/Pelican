@@ -24,4 +24,5 @@ sudo systemctl daemon-reload
 sudo systemctl enable -q pelican
 sudo systemctl restart pelican
 for _ in $(seq 40); do curl -sk -o /dev/null "https://$ip:8500/app/" && break; sleep 0.5; done
+rm -rf ~/pelican-install
 echo "Pelican: $(systemctl is-active pelican), https://$ip:8500"

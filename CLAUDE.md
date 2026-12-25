@@ -19,6 +19,7 @@ Shares texts and files between all the devices of the home, through the home ser
 - Only pictures, videos, sounds, PDF and plain text open in the browser. Everything else, web pages and SVG above all, can only be saved: opened, it would run as if it were Pelican.
 - The page asks `/api/items?since=…` and the server answers when something changes (25 seconds at most).
 - iPhone photos are a grid of tiles, and ffmpeg 7 alone shows one tile or the depth map. `heic_layout` puts them together. Compared with real samples: keep doing that after any change there.
+- The Home Screen icon is written inside `web/index.html`: iPhone does not fetch it from a server with a homemade certificate (seen with Gamelle, a plain letter instead of the icon).
 - Saving on iPhone goes through the Share sheet, which iPhone opens only right after a tap: when fetching takes too long, the button asks for one more tap.
 - **Shortcut** (`web/js/shortcut.js`): one item at a time, words and links as text, the rest as files. It stays simple, `take_shared` in `app.py` decides, so most fixes need no new pasting. Never let an If compare words: once pasted on iOS 27 it loses them. Use Match Text, then If "has any value".
 - Names and texts never go in the server's log.
@@ -26,7 +27,7 @@ Shares texts and files between all the devices of the home, through the home ser
 ## Change it
 1. Raise the version in `web/js/app.js`, `web/sw.js` and `web/version.json` (same number, with one line on what's new, in plain words).
 2. `python tests/test_server.py` (seconds) and `python tests/test_page.py` (needs `pip install playwright`, uses Edge).
-3. `bash deploy/deploy.sh` from Git Bash on the owner's PC: tests on the server, then installs. Texts and files stay.
+3. `bash deploy/deploy.sh` from Git Bash on the owner's PC: tests on the server, then installs. Texts and files stay. When the server asks for its password, the owner runs the last command himself in his terminal: `ssh -t homeserver bash pelican-install/deploy/install.sh`.
 4. Push to `gh-pages`, the only branch. The page at the repo's web address (`index.html`) only explains what Pelican is.
 - No copy of this repo is kept on the owner's PC, at their request: clone it to a temporary folder.
 - After the server's certificate is renewed: `sudo systemctl restart pelican`.

@@ -1,7 +1,7 @@
 import { words as w, lang } from './words.js';
 import { pasteCode } from './shortcut.js';
 
-const VERSION = 4;
+const VERSION = 5;
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
 const iphone = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);

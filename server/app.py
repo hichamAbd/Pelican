@@ -18,7 +18,7 @@ from store import MAX_TEXT, SHOWN, Full, Store, clean_name, extension
 TYPES = {'.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
          '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.svg': 'image/svg+xml',
          '.png': 'image/png', '.woff': 'font/woff', '.txt': 'text/plain; charset=utf-8'}
-PAGE_RULES = ("default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' blob:; media-src 'self'; "
+PAGE_RULES = ("default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' blob: data:; media-src 'self'; "
               "connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
 FILE_RULES = "default-src 'none'; img-src 'self'; media-src 'self'; style-src 'unsafe-inline'; frame-ancestors 'none'"
 

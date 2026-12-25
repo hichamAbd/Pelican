@@ -1,6 +1,6 @@
 // Lets Pelican open at once, even when the server can't be reached. It never keeps a shared text or file.
 // With every change: the same number here, in js/app.js and in version.json.
-const CACHE = 'pelican-v4';
+const CACHE = 'pelican-v5';
 const FILES = [
   './', 'manifest.webmanifest', 'css/app.css', 'js/app.js', 'js/words.js', 'js/shortcut.js', 'fonts/bitter.woff',
   'icons/pelican.svg', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png',
