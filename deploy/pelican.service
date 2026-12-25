@@ -1,0 +1,48 @@
+[Unit]
+Description=Pelican, shared texts and files (home network only, port 8500)
+
+[Service]
+DynamicUser=yes
+ExecStart=/usr/bin/python3 -B /opt/pelican/server/app.py --port 8500 --data /var/lib/pelican --hosts @HOSTS@
+# Read by systemd, then given to this service alone
+LoadCredential=server.key:/etc/homecert/server.key
+LoadCredential=server.crt:/etc/homecert/server.crt
+StateDirectory=pelican
+StateDirectoryMode=0700
+UMask=0077
+Restart=always
+RestartSec=5
+# A photo from an iPhone is made of 48 tiles or more, each with its own task
+TasksMax=1500
+MemoryMax=1500M
+OOMPolicy=continue
+
+# Home network only, in both directions
+IPAddressDeny=any
+IPAddressAllow=localhost @NETWORK@
+
+# No admin rights, and nothing writable except its own folder
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+ProtectProc=invisible
+RestrictAddressFamilies=AF_INET AF_UNIX
+RestrictNamespaces=yes
+RestrictSUIDSGID=yes
+RestrictRealtime=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallErrorNumber=EPERM
+
+[Install]
+WantedBy=multi-user.target

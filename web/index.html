@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<title>Pelican</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pelican">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#eaf1f8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e1a30" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/pelican.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="preload" href="fonts/bitter.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div class="edge" aria-hidden="true"></div>
+<header>
+  <img src="icons/pelican.svg" alt="" width="36" height="36"><h1>Pelican</h1>
+  <button id="install" class="link" type="button" data-w="install" hidden></button>
+  <button id="settings" class="icon" type="button" data-label="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button>
+</header>
+<nav role="tablist">
+  <button id="tab-text" role="tab" type="button" aria-controls="text"><span data-w="text"></span> <small></small></button>
+  <button id="tab-files" role="tab" type="button" aria-controls="files"><span data-w="files"></span> <small></small></button>
+</nav>
+<main>
+  <p id="offline" class="notice" role="status" data-w="offline" hidden></p>
+
+  <section id="text" role="tabpanel" aria-labelledby="tab-text">
+    <form id="write" class="card" novalidate>
+      <textarea id="draft" rows="3" data-hint="hint" data-label="hint"></textarea>
+      <div class="pair"><button id="paste" class="button plain" type="button" data-w="paste"></button><button id="share" class="button" type="submit" data-w="share"></button></div>
+    </form>
+    <div class="bar" hidden><button class="link" type="button" data-do="all" data-w="all" hidden></button><button class="link" type="button" data-do="select" data-w="select"></button></div>
+    <ul class="list"></ul>
+    <p class="empty" data-w="noText" hidden></p>
+  </section>
+
+  <section id="files" role="tabpanel" aria-labelledby="tab-files" hidden>
+    <button id="pick" class="button" type="button" data-w="pick"></button>
+    <input id="picker" type="file" multiple hidden>
+    <p id="drop" class="small" data-w="drop"></p>
+    <ul id="sending" class="list"></ul>
+    <div class="bar" hidden><button class="link" type="button" data-do="all" data-w="all" hidden></button><button class="link" type="button" data-do="select" data-w="select"></button></div>
+    <ul class="list" id="received"></ul>
+    <p class="empty" data-w="noFile" hidden></p>
+  </section>
+</main>
+<div id="chosen" hidden><div class="pair"><button id="save-chosen" class="button plain" type="button"></button><button id="delete-chosen" class="button danger" type="button"></button></div></div>
+
+<dialog id="look" aria-labelledby="look-name">
+  <div id="look-at"></div>
+  <h2 id="look-name"></h2><p id="look-facts" class="small"></p>
+  <button id="look-save" class="button" type="button"></button>
+  <a id="look-open" class="button plain" target="_blank" rel="noopener" data-w="open"></a>
+  <div class="pair"><button id="look-delete" class="button plain alert" type="button" data-w="del"></button><button class="button plain" type="button" data-close data-w="close"></button></div>
+</dialog>
+
+<dialog id="sure" aria-labelledby="sure-title">
+  <h2 id="sure-title"></h2><p class="small" data-w="sureNote"></p>
+  <button id="sure-yes" class="button danger" type="button" data-w="del"></button>
+  <button class="button plain" type="button" data-close data-w="keep"></button>
+</dialog>
+
+<dialog id="about" aria-labelledby="about-title">
+  <h2 id="about-title" data-w="settings"></h2>
+  <h3 data-w="menu"></h3>
+  <p class="small" data-w="menuNote"></p>
+  <div id="menu-steps"><button id="copy-code" class="button plain" type="button" data-w="menuCopy"></button><ol data-list="menuSteps"></ol></div>
+  <h3 data-w="space"></h3><p id="space" class="small"></p>
+  <h3 id="version"></h3>
+  <p id="update-say" class="small" role="status"></p>
+  <button id="update" class="button plain" type="button" data-w="check"></button>
+  <button class="button plain" type="button" data-close data-w="close"></button>
+</dialog>
+
+<dialog id="home" aria-labelledby="home-title">
+  <h2 id="home-title" data-w="install"></h2><ol id="home-steps"></ol><p id="home-note" class="small"></p>
+  <button class="button plain" type="button" data-close data-w="close"></button>
+</dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<noscript><p>Pelican needs JavaScript.</p></noscript>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

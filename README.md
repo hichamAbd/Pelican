@@ -1,29 +1,32 @@
 # Pelican
 
-Send photos and files from an iPhone straight to a Windows PC, encrypted, over your own Wi-Fi. In any app: **Share**, then **Send with Pelican**.
+Share texts and files between the devices of your home, through your own server. What you add on one device shows up on all the others at once.
 
-- **Windows app:** [download Pelican.exe](https://github.com/hichamAbd/Pelican/releases/latest)
-- **iPhone:** in Pelican, choose **Add an iPhone** and scan the code. It opens the [setup page](https://hichamabd.github.io/Pelican/).
+- **Text:** type or paste, share, copy on the other device.
+- **Files:** photos, videos, documents, anything. Choose, drop or paste them.
+- **iPhone Share menu:** in any app, **Share**, then **Send with Pelican** (set it up once in Pelican's settings, on the iPhone).
 
-## How it stays private
+It is a web page served by the home server: `https://server-address:8500`. It can be added to the Home Screen.
 
-- Files go from the phone to the PC directly. No account, no server in between, no tracking.
-- The PC makes its own certificate. The QR code on its screen carries it to the iPhone, which then refuses any computer pretending to be that PC. The key that signed it is thrown away at once, and it is valid for that PC's name only.
-- Each iPhone gets its own key, using a 6-digit code that works once. The PC keeps only a fingerprint of the key. Removing an iPhone in Pelican blocks it at once.
+## Privacy
 
-## What is stored, and where
+- Everything stays on the server at home. No account, no tracking, no outside service.
+- Encrypted between the devices and the server, with the server's own certificate.
+- One shared space, no password: anyone on the home Wi-Fi can read, add and delete. Never open its port to the internet.
+- Texts and files stay until someone deletes them. There is no backup: keep the originals of what matters.
 
-- On the PC: `%LOCALAPPDATA%\Pelican` (paired iPhones, list of received files, certificate). Files land in `Downloads\Pelican`, or the folder chosen in Settings.
-- On the iPhone: `pelican-key.txt` in the Shortcuts folder of iCloud Drive. It only allows sending files to that PC.
+## Install or update
 
-## Closing the door
+Needs a Debian server with Python 3.13, ffmpeg and OpenSSL, a certificate in `/etc/homecert` (`server.crt`, `server.key`) and an SSH shortcut named `homeserver`.
 
-The switch under Pelican's name: **Ready** opens port 48620, **Offline** closes it. Pelican remembers the choice after a restart. The menu of its icon near the clock does the same, and the icon turns grey while offline.
+1. `bash deploy/deploy.sh` sends Pelican to the server, tests it there and installs it only if every test passes.
+2. The first time, open the port for the home network only: `sudo ufw allow from 192.168.1.0/24 to any port 8500 proto tcp comment 'Pelican from home'`
 
-## New versions
+## Remove
 
-Settings (the gear), **Check for updates**. Pelican asks GitHub only when you tap it, and installs the file only if it is exactly the one GitHub announced.
+1. `sudo systemctl disable --now pelican`
+2. `sudo rm -r /opt/pelican /etc/systemd/system/pelican.service`, then `sudo systemctl daemon-reload`
+3. `sudo ufw delete allow from 192.168.1.0/24 to any port 8500 proto tcp`
+4. The shared texts and files stay in `/var/lib/private/pelican` until you delete them.
 
-## Removing it
-
-Settings, **Uninstall**. Received files stay. On the iPhone: Settings, General, VPN & Device Management, Pelican, Remove Profile, then delete the Shortcut.
+Up to version 3, Pelican was a Windows program. Its code is in this repository's history.

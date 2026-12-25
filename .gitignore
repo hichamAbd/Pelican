@@ -1,5 +1,2 @@
-bin/
-obj/
-*.user
-.vs/
+__pycache__/
 tests/out/

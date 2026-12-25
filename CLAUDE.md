@@ -1,38 +1,35 @@
 # Pelican
 
-iPhone to Windows file sending over the home Wi-Fi. The owner is not a developer: plain words, tap questions, code and logs out of the chat.
+Shares texts and files between all the devices of the home, through the home server. The owner is not a developer: plain words, tap questions, code and logs out of the chat.
 
-## Decisions (interview, December 2026)
-- No AltStore, no paid Apple account: the iPhone side is a Shortcut in the Share menu, pasted with the owner's Paste helper. No Bluetooth, since Shortcuts can't use it for this.
-- Several paired phones, each removable. Files are saved at once with a notification. HEIC photos stay as originals.
-- Starts quietly with Windows. French or English following Windows (app) and the phone (page). Light and dark follow the system.
-- Look "Airmail": pale blue paper, navy ink, one red accent, a striped envelope edge as the only ornament.
-- No tracking, accounts or outside servers. The page's content policy allows only its own files and `https://*.local:48620`.
+## Decisions
+- **Version 4 (December 2026) replaced the Windows program:** it runs on the home server only. The Windows version is in the history (commit ac286b9) and must not come back by itself.
+- **One shared space for all devices.** No pairing, no device names, no password: anyone on the home Wi-Fi. The owner chose this knowing that guests can read and delete. Never open the port to the internet.
+- **Two tabs only, Text and Files.** No tab per type of file.
+- Everything stays until deleted. No size limit; new files are refused when the server's disk has less than 5 GB left. Deleting always asks first, "Select" handles several at once.
+- HEIC photos stay as originals.
+- One certificate for all the apps of the server (`/etc/homecert`), made outside this repo. The iPhone trusts it through a single profile.
+- Look "Airmail": pale blue paper, navy ink, one red accent, a striped envelope edge as the only ornament. Light and dark follow the system. French or English following the device.
+- No tracking, accounts or outside servers. This repo is public: no address, name or key in it. `install.sh` reads the server's address from its certificate.
 
 ## How it works
-- `windows/`: .NET 10, WPF window plus an HTTPS server (port 48620). `Identity.cs` certificates, `Pairing.cs` 6-digit code, `Receiver.cs` the only door in, `Installer.cs` self-install, uninstall and firewall rule, `Updater.cs` Check for updates, `Dev.cs` test hooks (debug builds only).
-- The PC is found by its Windows name (`name.local`), which Windows itself answers to.
-- `index.html`, `js/`: the setup page. The QR code puts the certificate after `#`, so it never reaches GitHub. `js/shortcut.js` writes the Shortcut; `sw.js` hands the profile to Safari.
-- The certificate must reach the phone through the QR code only. Never offer it over plain HTTP, and never keep the root's private key.
+- `server/`: Python only, no extra package. `app.py` the web server and who may ask, `form.py` reads uploads piece by piece, `store.py` the list (SQLite), the files and the small pictures (ffmpeg).
+- `web/`: the page, plain HTML, CSS and JavaScript, served under `/app/`. Files are under `/files/`, outside the app's scope on purpose: from the Home Screen icon, a file opens in a sheet with a Done button instead of trapping the person.
+- Requests need the header `X-Pelican: 1`, the right server name and no foreign origin, so another website can't read or send anything.
+- Only pictures, videos, sounds, PDF and plain text open in the browser. Everything else, web pages and SVG above all, can only be saved: opened, it would run as if it were Pelican.
+- The page asks `/api/items?since=…` and the server answers when something changes (25 seconds at most).
+- iPhone photos are a grid of tiles, and ffmpeg 7 alone shows one tile or the depth map. `heic_layout` puts them together. Compared with real samples: keep doing that after any change there.
+- Saving on iPhone goes through the Share sheet, which iPhone opens only right after a tap: when fetching takes too long, the button asks for one more tap.
+- **Shortcut** (`web/js/shortcut.js`): one item at a time, words and links as text, the rest as files. It stays simple, `take_shared` in `app.py` decides, so most fixes need no new pasting. Never let an If compare words: once pasted on iOS 27 it loses them. Use Match Text, then If "has any value".
+- Names and texts never go in the server's log.
 
-- Pasted Shortcuts: never let an If compare words. On the owner's iPhone (iOS 27) the first version stopped there. Use Match Text, then If "has any value".
-- The page's scripts carry `?v=N` in `index.html` and `js/setup.js`: raise N in both whenever a script changes, or iPhones keep the old one for a while.
+## Change it
+1. Raise the version in `web/js/app.js`, `web/sw.js` and `web/version.json` (same number, with one line on what's new, in plain words).
+2. `python tests/test_server.py` (seconds) and `python tests/test_page.py` (needs `pip install playwright`, uses Edge).
+3. `bash deploy/deploy.sh` from Git Bash on the owner's PC: tests on the server, then installs. Texts and files stay.
+4. Push to `gh-pages`, the only branch. The page at the repo's web address (`index.html`) only explains what Pelican is.
+- No copy of this repo is kept on the owner's PC, at their request: clone it to a temporary folder.
+- After the server's certificate is renewed: `sudo systemctl restart pelican`.
 
-- Opening a folder: always through `Files.OpenFolder`. Without the final `\`, Windows starts `Downloads\Pelican.exe` instead of opening `Downloads\Pelican`.
-- Saving can fail when an antivirus holds the file: `Store.WriteAtomic` waits. Never let a failed save close Pelican or claim something was done.
-- An update never replaces the file of a running Pelican: the new version waits for the old one to close, then puts itself in place.
-
-- Ready / Offline (the owner's request): Offline stops the server, so the port is really closed. Only the owner reopens it: never on restart, update or pairing. `App.SetOffline` is the one way to change it.
-
-## Tests
-- `python tests/test_receiver.py` attacks the real app on this PC only. `python tests/serve.py` serves the page; `python tests/test_shortcut.py` runs the generated Shortcut in a simulator (needs `tests/out/`, saved from the page).
-- `python tests/test_install.py` installs, updates and uninstalls test builds in a throwaway folder (see its first lines). It never touches the owner's own Pelican: keep it that way.
-- Not testable without an iPhone: installing the profile, how Shortcuts draws the pasted actions, HEIC from Photos.
-
-## Publishing
-- One branch, `gh-pages`: it is the web page, and a push touching `windows/` builds and releases `Pelican.exe` (release number = workflow run number).
-
-- `windows/NOTES.md` is the release text. Its `EN: ` and `FR: ` lines are the "what's new" shown by Check for updates: rewrite both for every release.
-
-## Still to do
-- Check on the owner's iPhone: HEIC from Photos, very large videos.
+## Not testable without an iPhone
+How Shortcuts draws the pasted actions, the names "Get Type" gives (list `WORDY` in `shortcut.js`), Save through the Share sheet.
