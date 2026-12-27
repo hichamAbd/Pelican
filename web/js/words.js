@@ -1,6 +1,6 @@
 const en = {
   text: 'Text', files: 'Files', settings: 'Settings', install: 'Add to Home Screen', installPc: 'Install',
-  offline: 'Can’t reach the server. Check that this device is on your home Wi-Fi.',
+  offline: 'Can’t reach the server. Check that Tailscale is on.',
   hint: 'Type or paste a text', paste: 'Paste', share: 'Share', copy: 'Copy', copied: 'Copied', del: 'Delete', keep: 'Keep', close: 'Close', open: 'Open',
   save: 'Save', ready: 'Ready: tap to save', getting: (p) => `Getting it… ${p}%`, more: 'Show all', less: 'Show less', select: 'Select', done: 'Done', all: 'Select all',
   noText: 'Nothing shared yet. A text you share here shows up on all your devices.', noFile: 'No file yet. Files you add here show up on all your devices.',
@@ -20,7 +20,7 @@ const en = {
 };
 const fr = {
   text: 'Texte', files: 'Fichiers', settings: 'Réglages', install: 'Sur l’écran d’accueil', installPc: 'Installer',
-  offline: 'Serveur introuvable. Vérifiez que cet appareil est sur le Wi-Fi de la maison.',
+  offline: 'Serveur introuvable. Vérifiez que Tailscale est activé.',
   hint: 'Écrivez ou collez un texte', paste: 'Coller', share: 'Partager', copy: 'Copier', copied: 'Copié', del: 'Supprimer', keep: 'Garder', close: 'Fermer', open: 'Ouvrir',
   save: 'Enregistrer', ready: 'Prêt : touchez pour enregistrer', getting: (p) => `Récupération… ${p} %`, more: 'Tout afficher', less: 'Réduire', select: 'Sélectionner', done: 'Terminé', all: 'Tout sélectionner',
   noText: 'Rien de partagé pour l’instant. Un texte partagé ici apparaît sur tous vos appareils.', noFile: 'Aucun fichier pour l’instant. Les fichiers ajoutés ici apparaissent sur tous vos appareils.',

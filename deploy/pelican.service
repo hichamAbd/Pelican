@@ -1,12 +1,9 @@
 [Unit]
-Description=Pelican, shared texts and files (home network only, port 8500)
+Description=Pelican, shared texts and files (through Tailscale only, port 8500)
 
 [Service]
 DynamicUser=yes
-ExecStart=/usr/bin/python3 -B /opt/pelican/server/app.py --port 8500 --data /var/lib/pelican --hosts @HOSTS@
-# Read by systemd, then given to this service alone
-LoadCredential=server.key:/etc/homecert/server.key
-LoadCredential=server.crt:/etc/homecert/server.crt
+ExecStart=/usr/bin/python3 -B /opt/pelican/server/app.py --port 8500 --data /var/lib/pelican --behind @NAME@
 StateDirectory=pelican
 StateDirectoryMode=0700
 UMask=0077
@@ -17,9 +14,9 @@ TasksMax=1500
 MemoryMax=1500M
 OOMPolicy=continue
 
-# Home network only, in both directions
+# This machine only, in both directions
 IPAddressDeny=any
-IPAddressAllow=localhost @NETWORK@
+IPAddressAllow=localhost
 
 # No admin rights, and nothing writable except its own folder
 NoNewPrivileges=yes

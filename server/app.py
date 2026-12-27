@@ -54,6 +54,8 @@ class Server(ThreadingHTTPServer):
         self.tls, self.hosts, self.page, self.store, self.batches = tls, hosts, page, store, {}
         super().__init__(address, Handler)
 
+    behind = False  # True when Tailscale brings the visitors in, and handles https itself
+
     def finish_request(self, request, client_address):
         # Runs in the visitor's own thread, so a silent visitor blocks nobody.
         request.settimeout(10)
@@ -123,7 +125,7 @@ class Handler(BaseHTTPRequestHandler):
             return False
         if not api:
             return self.headers.get('Sec-Fetch-Site', 'none') in ('none', 'same-origin')
-        scheme = 'https' if self.server.tls else 'http'
+        scheme = 'https' if self.server.tls or self.server.behind else 'http'
         return self.headers.get('X-Pelican') == '1' and self.headers.get('Origin') in (None, f'{scheme}://{host}')
 
     def do_GET(self):
@@ -305,16 +307,21 @@ def main():
     a.add_argument('--data', required=True)
     a.add_argument('--page', default=str(Path(__file__).resolve().parent.parent / 'web'))
     a.add_argument('--hosts', default='', help='the names of this server, separated by commas; one given by Tailscale comes with its own port')
+    a.add_argument('--behind', default='', help='the https name and port Tailscale gives this app: no certificate, reachable from this machine only')
     a.add_argument('--test', action='store_true', help='no certificate, reachable from this machine only')
     o = a.parse_args()
     tls, hosts = None, [f'localhost:{o.port}', f'127.0.0.1:{o.port}']
-    if not o.test:
+    if o.behind:
+        hosts = [o.behind]
+    elif not o.test:
         keys = Path(os.environ['CREDENTIALS_DIRECTORY'])
         tls = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
         tls.minimum_version = ssl.TLSVersion.TLSv1_2
         tls.load_cert_chain(keys / 'server.crt', keys / 'server.key')
         hosts = [h if ':' in h else f'{h}:{o.port}' for h in o.hosts.split(',') if h]
-    Server(('127.0.0.1' if o.test else '0.0.0.0', o.port), tls, hosts, load_page(o.page), Store(o.data)).serve_forever()
+    server = Server(('127.0.0.1' if o.test or o.behind else '0.0.0.0', o.port), tls, hosts, load_page(o.page), Store(o.data))
+    server.behind = bool(o.behind)
+    server.serve_forever()
 
 
 if __name__ == '__main__':
