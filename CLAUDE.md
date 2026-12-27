@@ -29,7 +29,7 @@ Shares texts and files between all the devices of the home, through the home ser
 1. Raise the version in `web/js/app.js`, `web/sw.js` and `web/version.json` (same number, with one line on what's new, in plain words).
 2. `python tests/test_server.py` (seconds) and `python tests/test_page.py` (needs `pip install playwright`, uses Edge).
 3. `bash deploy/deploy.sh` from Git Bash on the owner's PC: tests on the server, then installs. Texts and files stay. When the server asks for its password, the owner runs the last command himself in his terminal: `ssh -t homeserver bash pelican-install/deploy/install.sh`.
-4. Push to `gh-pages`, the only branch. The page at the repo's web address (`index.html`) only explains what Pelican is.
+4. Push to `main`, the only branch. The public page (GitHub Pages) was turned off in December 2026, at the owner's request: `index.html` at the root is no longer published. Never create a branch named `gh-pages`: it could bring the page back.
 - No copy of this repo is kept on the owner's PC, at their request: clone it to a temporary folder.
 - After the server's certificate is renewed: `sudo systemctl restart pelican`.
 
