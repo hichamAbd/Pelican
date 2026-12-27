@@ -10,6 +10,9 @@ hosts=$(sudo openssl x509 -in /etc/homecert/server.crt -noout -ext subjectAltNam
 ip=${hosts%%,*}
 network=$(ip -4 route show scope link | awk -v ip="$ip" '$0 ~ "src "ip"( |$)" {print $1; exit}')
 [ -n "$hosts" ] && [ -n "$network" ] || { echo "Could not read the server's names or network." >&2; exit 1; }
+# With Tailscale, also the private address it gives this server, for the owner's own devices (port 18500).
+tailnet=$(tailscale status --json 2>/dev/null | python3 -c 'import json, sys; print(json.load(sys.stdin)["Self"]["DNSName"].rstrip("."))' 2>/dev/null || true)
+[ -z "$tailnet" ] || hosts="$hosts,$tailnet:18500"
 sudo install -d -m 0755 /opt/pelican
 for part in server web; do
   sudo rm -rf "/opt/pelican/$part.new"

@@ -304,7 +304,7 @@ def main():
     a.add_argument('--port', type=int, default=8500)
     a.add_argument('--data', required=True)
     a.add_argument('--page', default=str(Path(__file__).resolve().parent.parent / 'web'))
-    a.add_argument('--hosts', default='', help='the names of this server in its certificate, separated by commas')
+    a.add_argument('--hosts', default='', help='the names of this server, separated by commas; one given by Tailscale comes with its own port')
     a.add_argument('--test', action='store_true', help='no certificate, reachable from this machine only')
     o = a.parse_args()
     tls, hosts = None, [f'localhost:{o.port}', f'127.0.0.1:{o.port}']
@@ -313,7 +313,7 @@ def main():
         tls = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
         tls.minimum_version = ssl.TLSVersion.TLSv1_2
         tls.load_cert_chain(keys / 'server.crt', keys / 'server.key')
-        hosts = [f'{h}:{o.port}' for h in o.hosts.split(',') if h]
+        hosts = [h if ':' in h else f'{h}:{o.port}' for h in o.hosts.split(',') if h]
     Server(('127.0.0.1' if o.test else '0.0.0.0', o.port), tls, hosts, load_page(o.page), Store(o.data)).serve_forever()
 
 

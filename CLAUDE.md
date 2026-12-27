@@ -9,6 +9,7 @@ Shares texts and files between all the devices of the home, through the home ser
 - Everything stays until deleted. No size limit; new files are refused when the server's disk has less than 5 GB left. Deleting always asks first, "Select" handles several at once.
 - HEIC photos stay as originals.
 - One certificate for all the apps of the server (`/etc/homecert`), made outside this repo. The iPhone trusts it through a single profile.
+- **Tailscale (December 2026):** the installer also accepts the private name Tailscale gives the server, on port 18500, so the owner's own devices reach Pelican away from home. Tailscale brings its own certificate. Still nothing open to the internet.
 - Look "Airmail": pale blue paper, navy ink, one red accent, a striped envelope edge as the only ornament. Light and dark follow the system. French or English following the device.
 - No tracking, accounts or outside servers. This repo is public: no address, name or key in it. `install.sh` reads the server's address from its certificate.
 
